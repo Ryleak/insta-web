@@ -1054,7 +1054,7 @@ function App() {
             onClick={() => setIsMenuOpen(open => !open)}
           >☰</button>
         )}
-        <a className="brand" href="/" aria-label={tr('Arşiv ana sayfa')} onClick={event => {
+        <a className="brand" href="./" aria-label={tr('Arşiv ana sayfa')} onClick={event => {
           if (scanResult) {
             event.preventDefault()
             navigate('overview')

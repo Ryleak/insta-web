@@ -2,6 +2,9 @@
   <h1>Insta Web</h1>
   <p><strong>Explore your Instagram archive effortlessly.</strong> · <strong>Instagram arşivinizi kolayca keşfedin.</strong></p>
   <p>
+    <a href="https://ryleak.github.io/insta-web/"><strong>Live App / Canlı Uygulama ↗</strong></a>
+  </p>
+  <p>
     <a href="#english"><strong>English</strong></a> ·
     <a href="#turkce"><strong>Türkçe</strong></a>
   </p>
@@ -32,6 +35,10 @@ An Instagram data export is a bundle of JSON files scattered across dozens of fo
 <a id="quick-start"></a>
 
 ## Quick start
+
+**Use directly in your browser (no installation required):** [https://ryleak.github.io/insta-web/](https://ryleak.github.io/insta-web/)
+
+Or run locally:
 
 ```powershell
 git clone https://github.com/Ryleak/insta-web.git
@@ -76,7 +83,7 @@ npm run lint
 npm run build
 ```
 
-Production assets are emitted to `dist/`. To host the app, upload the contents of `dist/` to any static **HTTPS** provider; this repository does not host a live instance.
+Production assets are emitted to `dist/`. Pushes to `main` automatically build and deploy `dist/` to **GitHub Pages** at [https://ryleak.github.io/insta-web/](https://ryleak.github.io/insta-web/), or you can host `dist/` on any static **HTTPS** provider.
 
 ## Good to know
 
@@ -109,6 +116,10 @@ Instagram veri dışa aktarımı JSON dosyalarıyla dolu, klasörler arasında d
 <a id="hizli-baslangic"></a>
 
 ## Hızlı başlangıç
+
+**Kurulum yapmadan doğrudan tarayıcıda açın:** [https://ryleak.github.io/insta-web/](https://ryleak.github.io/insta-web/)
+
+Veya yerel olarak çalıştırın:
 
 ```powershell
 git clone https://github.com/Ryleak/insta-web.git
@@ -153,7 +164,7 @@ npm run lint
 npm run build
 ```
 
-Üretim dosyaları `dist/` klasörüne çıkar. Barındırmak için bu klasörün içeriğini statik bir **HTTPS** sağlayıcısına yükleyin; bu depo uygulamayı canlı olarak barındırmaz.
+Üretim dosyaları `dist/` klasörüne çıkar. `main` dalına yapılan gönderimler **GitHub Pages** üzerinden otomatik olarak [https://ryleak.github.io/insta-web/](https://ryleak.github.io/insta-web/) adresinde yayımlanır; isterseniz `dist/` içeriğini başka bir statik **HTTPS** sağlayıcısına da yükleyebilirsiniz.
 
 ## Bilmenizde fayda var
 
