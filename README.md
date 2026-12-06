@@ -6,19 +6,14 @@
     <strong>Canlı Instagram takip tarayıcı, güvenli gecikmeli takipten çıkarma &amp; yerel arşiv okuyucu.</strong>
   </p>
   <p>
-    <a href="https://ryleak.github.io/insta-web/">
-      <img src="https://img.shields.io/badge/Live_App_%2F_Canl%C4%B1_Uygulama-6758e5?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Live App / Canlı Uygulama" />
-    </a>
-    &nbsp;
-    <a href="https://ryleak.github.io/insta-web/insta-web-extension.zip">
-      <img src="https://img.shields.io/badge/Download_Extension_(.zip)_%2F_Eklentiyi_%C4%B0ndir-1f8a52?style=for-the-badge&logo=googledrive&logoColor=white" alt="Download Extension (.zip) / Eklentiyi İndir" />
-    </a>
+    <a href="https://ryleak.github.io/insta-web/"><img src="https://img.shields.io/badge/Live_App_%2F_Canl%C4%B1_Uygulama-6758e5?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Live App / Canlı Uygulama" height="32" /></a>
+    <a href="https://ryleak.github.io/insta-web/insta-web-extension.zip"><img src="https://img.shields.io/badge/Download_Extension_(.zip)_%2F_Eklentiyi_%C4%B0ndir-1f8a52?style=for-the-badge&logo=googledrive&logoColor=white" alt="Download Extension (.zip) / Eklentiyi İndir" height="32" /></a>
   </p>
   <p>
-    <a href="#english"><img src="https://img.shields.io/badge/English-2b2a3c?style=flat-square" alt="English" /></a>
-    <a href="#turkce"><img src="https://img.shields.io/badge/T%C3%BCrk%C3%A7e-2b2a3c?style=flat-square" alt="Türkçe" /></a>
-    <a href="docs/USER_GUIDE.md"><img src="https://img.shields.io/badge/User_Guide_%2F_K%C4%B1lavuz-2b2a3c?style=flat-square" alt="User Guide" /></a>
-    <a href="docs/PRIVACY.md"><img src="https://img.shields.io/badge/Privacy_%2F_Gizlilik-2b2a3c?style=flat-square" alt="Privacy" /></a>
+    <a href="#english"><img src="https://img.shields.io/badge/English-3b3854?style=for-the-badge" alt="English" height="24" /></a>
+    <a href="#turkce"><img src="https://img.shields.io/badge/T%C3%BCrk%C3%A7e-3b3854?style=for-the-badge" alt="Türkçe" height="24" /></a>
+    <a href="docs/USER_GUIDE.md"><img src="https://img.shields.io/badge/User_Guide_%2F_K%C4%B1lavuz-3b3854?style=for-the-badge&logo=readthedocs&logoColor=white" alt="User Guide" height="24" /></a>
+    <a href="docs/PRIVACY.md"><img src="https://img.shields.io/badge/Privacy_%2F_Gizlilik-3b3854?style=for-the-badge&logo=shield&logoColor=white" alt="Privacy" height="24" /></a>
   </p>
 </div>
 
