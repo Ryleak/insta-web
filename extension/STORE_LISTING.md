@@ -12,12 +12,12 @@ Ardından [Chrome Web Store Developer Console](https://chrome.google.com/webstor
 
 ## 1. Store Listing (Mağaza Bilgileri)
 
-- **Name:** `Insta Web — Follow Manager Bridge`
+- **Name:** `Insta Web — Follow Manager`
 - **Summary (Kısa açıklama, max 132 karakter):**
   `Connects Insta Web to your active browser session for live follow lists and user-initiated delayed unfollowing.`
 - **Description (Detaylı açıklama):**
   ```text
-  Insta Web — Follow Manager Bridge connects the Insta Web web app (https://ryleak.github.io/insta-web/) to your active Instagram browser session so you can view up-to-date follow relationships and manage accounts you manually select.
+  Insta Web — Follow Manager connects the Insta Web web app (https://ryleak.github.io/insta-web/) to your active Instagram browser session so you can view up-to-date follow relationships and manage accounts you manually select.
 
   Key Features:
   • Live Scan: View your current following, followers, mutuals, accounts not following you back, and followers you don't follow back — without downloading a ZIP export every time.
