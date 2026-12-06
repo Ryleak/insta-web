@@ -210,6 +210,15 @@ export function AutoUnfollowPanel({
             </a>
           )}
           {!extensionConnected && (
+            <a
+              className={`button${CHROME_WEB_STORE_URL ? '' : ' primary unfollow-start-btn'}`}
+              href="./insta-web-extension.zip"
+              download="insta-web-extension.zip"
+            >
+              {tr('Eklentiyi indir (.zip)')}
+            </a>
+          )}
+          {!extensionConnected && (
             <button type="button" className="button" onClick={onRefreshConnection}>
               {tr('Tekrar kontrol et')}
             </button>
@@ -224,9 +233,9 @@ export function AutoUnfollowPanel({
         <details className="unfollow-guide">
           <summary>{tr('Chrome eklentisi nasıl kurulur? (4 adım)')}</summary>
           <ol>
-            <li>{tr('Tarayıcıda chrome://extensions (Edge için edge://extensions) sayfasını aç.')}</li>
-            <li>{tr('Sağ üstteki Geliştirici modu (Developer mode) anahtarını aktif et.')}</li>
-            <li>{tr('Paketsiz öğe yükle (Load unpacked) butonuna basıp projedeki extension klasörünü seç.')}</li>
+            <li>{tr('Yukarıdaki "Eklentiyi indir (.zip)" butonuna bas ve indirilen ZIP dosyasını bir klasöre çıkar.')}</li>
+            <li>{tr('Tarayıcıda chrome://extensions (Edge için edge://extensions) sayfasını aç ve sağ üstten Geliştirici modu’nu (Developer mode) aktif et.')}</li>
+            <li>{tr('Paketsiz öğe yükle (Load unpacked) butonuna basıp çıkardığın klasörü seç.')}</li>
             <li>{tr('Bir sekmede instagram.com’a giriş yap, ardından bu sayfayı yenile.')}</li>
           </ol>
         </details>

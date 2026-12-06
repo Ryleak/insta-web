@@ -577,6 +577,10 @@ const english: Record<string, string> = {
   'Henüz canlı tarama yapılmadı. Yukarıdan "Güncel takip etmeyenleri tara" butonuna basarak ZIP yüklemeden listeni çekebilirsin.': 'No live scan yet. Click "Scan current non-followers" above to load your list without uploading a ZIP.',
   'Senin takip etmediklerin': 'You don’t follow back',
   'Chrome Web Store’dan yükle ↗': 'Install from Chrome Web Store ↗',
+  'Eklentiyi indir (.zip)': 'Download extension (.zip)',
+  'Yukarıdaki "Eklentiyi indir (.zip)" butonuna bas ve indirilen ZIP dosyasını bir klasöre çıkar.': 'Click "Download extension (.zip)" above and extract the ZIP file into a folder.',
+  'Tarayıcıda chrome://extensions (Edge için edge://extensions) sayfasını aç ve sağ üstten Geliştirici modu’nu (Developer mode) aktif et.': 'Open chrome://extensions (or edge://extensions for Edge) and enable Developer mode in the top-right corner.',
+  'Paketsiz öğe yükle (Load unpacked) butonuna basıp çıkardığın klasörü seç.': 'Click Load unpacked and select the extracted folder.',
 }
 
 const dynamicTranslations: Array<[RegExp, string]> = [

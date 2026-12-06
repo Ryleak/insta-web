@@ -38,5 +38,9 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 [System.IO.Compression.ZipFile]::CreateFromDirectory($stageDir, $zipPath)
 Remove-Item -Recurse -Force $stageDir
 
+$publicZip = Join-Path $root 'public\insta-web-extension.zip'
+Copy-Item $zipPath $publicZip -Force
+
 $info = Get-Item $zipPath
 Write-Host "Store package ready: $($info.FullName) ($($info.Length) bytes)"
+Write-Host "Public download updated: $publicZip"
