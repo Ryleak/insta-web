@@ -32,11 +32,43 @@ window.addEventListener('message', (event) => {
 
   const { type, payload, requestId } = data
 
-  if (type === 'PING') {
-    chrome.runtime.sendMessage({ type: 'GET_STATE' }, (response) => {
-      if (chrome.runtime.lastError) {
+  if (!chrome.runtime?.id) {
+    postToPage({
+      type: type === 'PING' ? 'PONG' : 'COMMAND_RESULT',
+      requestId,
+      ok: false,
+      error: 'Eklenti güncellendi; sayfayı yenile (F5).',
+    })
+    return
+  }
+
+  try {
+    if (type === 'PING') {
+      chrome.runtime.sendMessage({ type: 'GET_STATE' }, (response) => {
+        if (chrome.runtime.lastError) {
+          postToPage({
+            type: 'PONG',
+            requestId,
+            ok: false,
+            error: chrome.runtime.lastError.message,
+          })
+          return
+        }
         postToPage({
           type: 'PONG',
+          requestId,
+          ok: true,
+          state: response?.state ?? null,
+          syncState: response?.syncState ?? null,
+        })
+      })
+      return
+    }
+
+    chrome.runtime.sendMessage({ type, payload }, (response) => {
+      if (chrome.runtime.lastError) {
+        postToPage({
+          type: 'COMMAND_RESULT',
           requestId,
           ok: false,
           error: chrome.runtime.lastError.message,
@@ -44,35 +76,22 @@ window.addEventListener('message', (event) => {
         return
       }
       postToPage({
-        type: 'PONG',
+        type: 'COMMAND_RESULT',
         requestId,
-        ok: true,
+        ok: Boolean(response?.ok),
+        error: response?.error ?? null,
         state: response?.state ?? null,
         syncState: response?.syncState ?? null,
       })
     })
-    return
-  }
-
-  chrome.runtime.sendMessage({ type, payload }, (response) => {
-    if (chrome.runtime.lastError) {
-      postToPage({
-        type: 'COMMAND_RESULT',
-        requestId,
-        ok: false,
-        error: chrome.runtime.lastError.message,
-      })
-      return
-    }
+  } catch {
     postToPage({
-      type: 'COMMAND_RESULT',
+      type: type === 'PING' ? 'PONG' : 'COMMAND_RESULT',
       requestId,
-      ok: Boolean(response?.ok),
-      error: response?.error ?? null,
-      state: response?.state ?? null,
-      syncState: response?.syncState ?? null,
+      ok: false,
+      error: 'Eklenti bağlantısı yenilendi; sayfayı yenile (F5).',
     })
-  })
+  }
 })
 
 // Listen for live state updates pushed by background.js.
