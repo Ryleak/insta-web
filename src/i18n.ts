@@ -24,8 +24,8 @@ export function applyLanguageToDocument(activeLanguage: Language): void {
   if (typeof document === 'undefined') return
   document.documentElement.lang = activeLanguage
   document.title = activeLanguage === 'en'
-    ? 'Archive — Instagram data export'
-    : 'Arşiv — Instagram dışa aktarımı'
+    ? 'Insta Web — Follow Manager'
+    : 'Insta Web — Takip Yöneticisi'
 }
 
 applyLanguageToDocument(language)
@@ -61,6 +61,9 @@ export function useLanguage(): Language {
 
 const english: Record<string, string> = {
   // Brand, topbar & controls
+  'Insta Web': 'Insta Web',
+  'Insta Web ana sayfa': 'Insta Web home',
+  'Takip Yöneticisi & Arşiv': 'Follow Manager & Archive',
   'Arşiv': 'Archive',
   'Arşiv ana sayfa': 'Archive home',
   'Arşivim': 'My archive',

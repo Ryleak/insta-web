@@ -1,7 +1,7 @@
 {
-  "name": "Arşiv — Instagram dışa aktarımı",
-  "short_name": "Arşiv",
-  "description": "Instagram dışa aktarımını yerel olarak incele.",
+  "name": "Insta Web — Follow Manager",
+  "short_name": "Insta Web",
+  "description": "Canlı takip yöneticisi ve yerel Instagram arşiv okuyucu.",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",
@@ -10,9 +10,9 @@
   "theme_color": "#6b5ce7",
   "icons": [
     {
-      "src": "./archive.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./logo.png",
+      "sizes": "128x128",
+      "type": "image/png",
       "purpose": "any"
     }
   ]

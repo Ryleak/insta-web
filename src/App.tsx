@@ -1124,14 +1124,14 @@ function App() {
             onClick={() => setIsMenuOpen(open => !open)}
           >☰</button>
         )}
-        <a className="brand" href="./" aria-label={tr('Arşiv ana sayfa')} onClick={event => {
+        <a className="brand" href="./" aria-label={tr('Insta Web ana sayfa')} onClick={event => {
           event.preventDefault()
           navigate('overview')
         }}>
-          <span className="brand-mark" aria-hidden="true">A</span>
+          <img className="brand-mark-img" src="./logo.png" alt="" aria-hidden="true" width={34} height={34} />
           <span>
-            <span className="brand-name">{tr('Arşiv')}</span>
-            <span className="brand-sub">{tr('Instagram dışa aktarımı')}</span>
+            <span className="brand-name">Insta Web</span>
+            <span className="brand-sub">{tr('Takip Yöneticisi & Arşiv')}</span>
           </span>
         </a>
         <div className="topbar-mode-nav" role="navigation" aria-label={tr('Hızlı geçiş')}>
