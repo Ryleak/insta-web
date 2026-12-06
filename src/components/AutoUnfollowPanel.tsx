@@ -20,6 +20,7 @@ interface AutoUnfollowPanelProps {
   mode: UnfollowMode
   visiblePeople: FollowPerson[]
   pagePeople: FollowPerson[]
+  pageOffset: number
   selectedUsernames: Set<string>
   unfollowedSet: Set<string>
   extensionConnected: boolean
@@ -43,6 +44,7 @@ export function AutoUnfollowPanel({
   mode,
   visiblePeople,
   pagePeople,
+  pageOffset,
   selectedUsernames,
   unfollowedSet,
   extensionConnected,
@@ -85,24 +87,19 @@ export function AutoUnfollowPanel({
     }))
   }
 
-  function selectBatch(source: FollowPerson[], limit?: number) {
-    const next = new Set(selectedUsernames)
-    let added = 0
-    for (const person of source) {
-      const normalized = person.username.toLowerCase()
-      if (unfollowedSet.has(normalized)) continue
-      if (!next.has(person.username)) {
-        next.add(person.username)
-        added += 1
-      }
-      if (limit !== undefined && added >= limit) break
+  function selectCurrentPage() {
+    const next = new Set<string>()
+    for (const person of pagePeople) {
+      if (unfollowedSet.has(person.username.toLowerCase())) continue
+      next.add(person.username)
     }
     onSelectUsernames(next)
   }
 
   function selectFirstN(count: number) {
     const next = new Set<string>()
-    for (const person of visiblePeople) {
+    for (let i = pageOffset; i < visiblePeople.length; i += 1) {
+      const person = visiblePeople[i]
       if (unfollowedSet.has(person.username.toLowerCase())) continue
       next.add(person.username)
       if (next.size >= count) break
@@ -244,7 +241,7 @@ export function AutoUnfollowPanel({
       <div className="unfollow-body">
         <div className="unfollow-selection-row">
           <div className="unfollow-selection-actions">
-            <button type="button" className="button" disabled={isActive || pagePeople.length === 0} onClick={() => selectBatch(pagePeople)}>
+            <button type="button" className="button" disabled={isActive || pagePeople.length === 0} onClick={selectCurrentPage}>
               {tr('Bu sayfayı seç')}
             </button>
             <button type="button" className="button" disabled={isActive || visiblePeople.length === 0} onClick={() => selectFirstN(20)}>
