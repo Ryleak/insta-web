@@ -584,6 +584,14 @@ const english: Record<string, string> = {
   'Yukarıdaki "Eklentiyi indir (.zip)" butonuna bas ve indirilen ZIP dosyasını bir klasöre çıkar.': 'Click "Download extension (.zip)" above and extract the ZIP file into a folder.',
   'Tarayıcıda chrome://extensions (Edge için edge://extensions) sayfasını aç ve sağ üstten Geliştirici modu’nu (Developer mode) aktif et.': 'Open chrome://extensions (or edge://extensions for Edge) and enable Developer mode in the top-right corner.',
   'Paketsiz öğe yükle (Load unpacked) butonuna basıp çıkardığın klasörü seç.': 'Click Load unpacked and select the extracted folder.',
+  'Bekleyen takip istekleri JSON yükle': 'Upload pending follow requests JSON',
+  'Instagram Web bekleyen istekleri canlı listelemediği için sadece pending_follow_requests.json dosyasını seçebilirsin — tüm ZIP gerekmez.': 'Instagram Web does not list outgoing pending requests live, so you can upload only pending_follow_requests.json here — no full ZIP needed.',
+  'pending_follow_requests.json seç': 'Choose pending_follow_requests.json',
+  'Yüklenen JSON’u kaldır': 'Remove uploaded JSON',
+  'kayıt yüklendi': 'records loaded',
+  'Bu JSON dosyasında bekleyen takip isteği kaydı bulunamadı. Lütfen pending_follow_requests.json dosyasını seç.': 'No pending follow requests found in this JSON file. Please choose pending_follow_requests.json.',
+  'Dosya geçerli bir JSON olarak okunamadı. Lütfen pending_follow_requests.json dosyasını seç.': 'Could not parse this file as valid JSON. Please choose pending_follow_requests.json.',
+  'Yukarıdaki "pending_follow_requests.json seç" butonundan sadece bekleyen istekler JSON dosyasını yükleyip tek tıkla iptal edebilirsin.': 'Click "Choose pending_follow_requests.json" above to load only your pending requests and cancel them in one click.',
 }
 
 const dynamicTranslations: Array<[RegExp, string]> = [

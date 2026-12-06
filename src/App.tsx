@@ -11,7 +11,7 @@ import {
   type ScanResponse,
 } from './lib/archive'
 import { loadLastArchive, removeLastArchive, saveLastArchive } from './lib/archiveStorage'
-import type { ActivityRecord, FollowPerson, Phase1Data } from './lib/phase1'
+import { parsePendingRequestsJson, type ActivityRecord, type FollowPerson, type Phase1Data } from './lib/phase1'
 import {
   createSavedCategorySettings,
   exportSavedCategorySettings,
@@ -182,6 +182,34 @@ function App() {
   const [followSort, setFollowSort] = useState<'username-asc' | 'username-desc' | 'recent'>('username-asc')
   const [liveSyncState, setLiveSyncState] = useState<LiveSyncState | null>(null)
   const [followDataSource, setFollowDataSource] = useState<'archive' | 'live'>('archive')
+  const [uploadedPendingRequests, setUploadedPendingRequests] = useState<FollowPerson[] | null>(null)
+  const [pendingUploadName, setPendingUploadName] = useState<string | null>(null)
+  const [pendingUploadError, setPendingUploadError] = useState<string | null>(null)
+
+  const handleUploadPendingJson = async (file: File) => {
+    setPendingUploadError(null)
+    try {
+      const raw = await file.text()
+      const parsed: unknown = JSON.parse(raw)
+      const people = parsePendingRequestsJson(parsed)
+      if (people.length === 0) {
+        setPendingUploadError(tr('Bu JSON dosyasında bekleyen takip isteği kaydı bulunamadı. Lütfen pending_follow_requests.json dosyasını seç.'))
+        return
+      }
+      setUploadedPendingRequests(people)
+      setPendingUploadName(file.name)
+      setFollowPage(0)
+    } catch {
+      setPendingUploadError(tr('Dosya geçerli bir JSON olarak okunamadı. Lütfen pending_follow_requests.json dosyasını seç.'))
+    }
+  }
+
+  const handleClearPendingJson = () => {
+    setUploadedPendingRequests(null)
+    setPendingUploadName(null)
+    setPendingUploadError(null)
+    setFollowPage(0)
+  }
   const [inventoryFilter, setInventoryFilter] = useState<InventoryFilter>('all')
   const [inventoryPage, setInventoryPage] = useState(0)
   const [resultPage, setResultPage] = useState(0)
@@ -295,7 +323,7 @@ function App() {
         mutual: toFollowPeople(liveSyncState.mutual),
         notFollowingBack: toFollowPeople(liveSyncState.notFollowingBack),
         notFollowedBack: liveNotFollowedBack,
-        pending: phase1Data?.pendingRequests ?? null,
+        pending: uploadedPendingRequests ?? phase1Data?.pendingRequests ?? null,
         recent: phase1Data?.recentRequests ?? null,
         unfollowed: phase1Data?.recentlyUnfollowed ?? null,
       }
@@ -308,7 +336,7 @@ function App() {
         mutual: null,
         notFollowingBack: null,
         notFollowedBack: null,
-        pending: null,
+        pending: uploadedPendingRequests ?? phase1Data?.pendingRequests ?? null,
         recent: null,
         unfollowed: null,
       }
@@ -328,11 +356,11 @@ function App() {
       notFollowedBack: followers && following
         ? followers.filter(person => !followingNames.has(normalizeForSearch(person.username)))
         : null,
-      pending: phase1Data?.pendingRequests ?? null,
+      pending: uploadedPendingRequests ?? phase1Data?.pendingRequests ?? null,
       recent: phase1Data?.recentRequests ?? null,
       unfollowed: phase1Data?.recentlyUnfollowed ?? null,
     }
-  }, [followDataSource, liveSyncState, page, phase1Data])
+  }, [followDataSource, liveSyncState, page, phase1Data, uploadedPendingRequests])
 
   const allActivities = useMemo(() => [
     ...(phase1Data?.activities ?? []),
@@ -1139,7 +1167,7 @@ function App() {
             type="button"
             className={`topbar-mode-btn${page === 'live-follows' ? ' active' : ''}`}
             onClick={() => {
-              if (followList === 'pending' || followList === 'recent' || followList === 'unfollowed') {
+              if (followList === 'recent' || followList === 'unfollowed') {
                 setFollowList('not-following-back')
               }
               setFollowPage(0)
@@ -1204,7 +1232,7 @@ function App() {
             </div>
             <nav className="drawer-nav" aria-label={tr('Ana sayfalar')}>
               <NavButton active={page === 'live-follows'} onClick={() => {
-                if (followList === 'pending' || followList === 'recent' || followList === 'unfollowed') {
+                if (followList === 'recent' || followList === 'unfollowed') {
                   setFollowList('not-following-back')
                 }
                 setFollowPage(0)
@@ -1243,7 +1271,7 @@ function App() {
           <section className="workspace" aria-label={tr('Canlı Instagram taraması')}>
             <FollowView
               liveOnly
-              selected={followList === 'pending' || followList === 'recent' || followList === 'unfollowed' ? 'not-following-back' : followList}
+              selected={followList === 'recent' || followList === 'unfollowed' ? 'not-following-back' : followList}
               people={pagePeople}
               visiblePeople={visiblePeople}
               sourcePeople={currentFollowList}
@@ -1258,6 +1286,10 @@ function App() {
               sort={followSort}
               syncState={liveSyncState}
               dataSource="live"
+              pendingUploadName={pendingUploadName}
+              pendingUploadError={pendingUploadError}
+              onUploadPendingJson={file => { void handleUploadPendingJson(file) }}
+              onClearPendingJson={handleClearPendingJson}
               onSelectSource={source => { setFollowDataSource(source); setFollowPage(0) }}
               onSyncStateUpdate={next => {
                 setLiveSyncState(prev => {
@@ -1524,7 +1556,7 @@ function App() {
             {(page === 'follows' || page === 'live-follows') && (
               <FollowView
                 liveOnly={page === 'live-follows'}
-                selected={page === 'live-follows' && (followList === 'pending' || followList === 'recent' || followList === 'unfollowed') ? 'not-following-back' : followList}
+                selected={page === 'live-follows' && (followList === 'recent' || followList === 'unfollowed') ? 'not-following-back' : followList}
                 people={pagePeople}
                 visiblePeople={visiblePeople}
                 sourcePeople={currentFollowList}
@@ -1539,6 +1571,10 @@ function App() {
                 sort={followSort}
                 syncState={liveSyncState}
                 dataSource={followDataSource}
+                pendingUploadName={pendingUploadName}
+                pendingUploadError={pendingUploadError}
+                onUploadPendingJson={file => { void handleUploadPendingJson(file) }}
+                onClearPendingJson={handleClearPendingJson}
                 onSelectSource={source => { setFollowDataSource(source); setFollowPage(0) }}
                 onSyncStateUpdate={next => {
                   setLiveSyncState(prev => {
@@ -1765,6 +1801,10 @@ function FollowView({
   sort,
   syncState,
   dataSource,
+  pendingUploadName,
+  pendingUploadError,
+  onUploadPendingJson,
+  onClearPendingJson,
   onSelectSource,
   onSyncStateUpdate,
   onSelect,
@@ -1790,6 +1830,10 @@ function FollowView({
   sort: 'username-asc' | 'username-desc' | 'recent'
   syncState: LiveSyncState | null
   dataSource: 'archive' | 'live'
+  pendingUploadName: string | null
+  pendingUploadError: string | null
+  onUploadPendingJson: (file: File) => void
+  onClearPendingJson: () => void
   onSelectSource: (source: 'archive' | 'live') => void
   onSyncStateUpdate: (next: LiveSyncState) => void
   onSelect: (list: FollowList) => void
@@ -1803,10 +1847,11 @@ function FollowView({
   const locale = getLocale(language)
   const tr = (value: string) => t(value, language)
   const options: FollowList[] = liveOnly
-    ? ['not-following-back', 'not-followed-back', 'following', 'followers', 'mutual']
+    ? ['not-following-back', 'not-followed-back', 'following', 'followers', 'mutual', 'pending']
     : ['following', 'followers', 'mutual', 'not-following-back', 'not-followed-back', 'pending', 'recent', 'unfollowed']
   const canAutoUnfollow = selected === 'not-following-back' || selected === 'following' || selected === 'pending'
   const unfollowMode = selected === 'pending' ? 'cancel-request' : 'unfollow'
+  const pendingJsonInputRef = useRef<HTMLInputElement | null>(null)
 
   const [extensionConnected, setExtensionConnected] = useState(false)
   const [jobState, setJobState] = useState<UnfollowJobState | null>(null)
@@ -1941,14 +1986,61 @@ function FollowView({
         </div>
         <strong className="follow-number">{sourcePeople?.length.toLocaleString(locale) ?? '—'}</strong>
       </section>
-      <LiveSyncBar
-        extensionConnected={extensionConnected}
-        syncState={syncState}
-        dataSource={liveOnly ? 'live' : dataSource}
-        hasLiveData={!liveOnly && syncState?.status === 'completed'}
-        onSelectSource={onSelectSource}
-        onSyncStateUpdate={onSyncStateUpdate}
-      />
+      {selected === 'pending' ? (
+        <section className="panel pending-json-panel" aria-labelledby="pending-json-title">
+          <div className="panel-heading live-sync-head">
+            <div>
+              <h2 id="pending-json-title">{tr('Bekleyen takip istekleri JSON yükle')}</h2>
+              <p>{tr('Instagram Web bekleyen istekleri canlı listelemediği için sadece pending_follow_requests.json dosyasını seçebilirsin — tüm ZIP gerekmez.')}</p>
+            </div>
+            <div className="live-sync-controls">
+              <button
+                type="button"
+                className="button primary live-sync-btn"
+                onClick={() => pendingJsonInputRef.current?.click()}
+              >
+                {tr('pending_follow_requests.json seç')}
+              </button>
+              {pendingUploadName && (
+                <button type="button" className="button" onClick={onClearPendingJson}>
+                  {tr('Yüklenen JSON’u kaldır')}
+                </button>
+              )}
+              <input
+                ref={pendingJsonInputRef}
+                type="file"
+                accept=".json,application/json"
+                className="visually-hidden"
+                aria-label={tr('pending_follow_requests.json seç')}
+                onChange={(event) => {
+                  const file = event.target.files?.[0]
+                  if (file) onUploadPendingJson(file)
+                  event.target.value = ''
+                }}
+              />
+            </div>
+          </div>
+          {pendingUploadName && (
+            <div className="live-sync-status">
+              <span>✓ <strong>{pendingUploadName}</strong> ({sourcePeople?.length.toLocaleString(locale) ?? 0} {tr('kayıt yüklendi')})</span>
+            </div>
+          )}
+          {pendingUploadError && (
+            <div className="live-sync-status">
+              <span className="live-sync-error">{pendingUploadError}</span>
+            </div>
+          )}
+        </section>
+      ) : (
+        <LiveSyncBar
+          extensionConnected={extensionConnected}
+          syncState={syncState}
+          dataSource={liveOnly ? 'live' : dataSource}
+          hasLiveData={!liveOnly && syncState?.status === 'completed'}
+          onSelectSource={onSelectSource}
+          onSyncStateUpdate={onSyncStateUpdate}
+        />
+      )}
       {canAutoUnfollow && (liveOnly || sourcePeople !== null) && (
         <AutoUnfollowPanel
           mode={unfollowMode}
@@ -1997,11 +2089,13 @@ function FollowView({
         </div>
         {sourcePeople === null ? (
           <p className="empty-state">
-            {liveOnly
-              ? ((selected === 'followers' || selected === 'not-followed-back') && syncState?.status === 'completed'
-                ? tr('Takipçi listesi hızlı taramada çekilmedi. Yukarıdan "Tam tarama (takipçiler dahil)" butonuna basabilirsin.')
-                : tr('Henüz canlı tarama yapılmadı. Yukarıdan "Güncel takip etmeyenleri tara" butonuna basarak ZIP yüklemeden listeni çekebilirsin.'))
-              : tr('Bu listeyi oluşturmak için gereken veri dosyası dışa aktarımda yok. Bu, listede hiç kayıt olmadığı anlamına gelmez.')}
+            {selected === 'pending'
+              ? tr('Yukarıdaki "pending_follow_requests.json seç" butonundan sadece bekleyen istekler JSON dosyasını yükleyip tek tıkla iptal edebilirsin.')
+              : liveOnly
+                ? ((selected === 'followers' || selected === 'not-followed-back') && syncState?.status === 'completed'
+                  ? tr('Takipçi listesi hızlı taramada çekilmedi. Yukarıdan "Tam tarama (takipçiler dahil)" butonuna basabilirsin.')
+                  : tr('Henüz canlı tarama yapılmadı. Yukarıdan "Güncel takip etmeyenleri tara" butonuna basarak ZIP yüklemeden listeni çekebilirsin.'))
+                : tr('Bu listeyi oluşturmak için gereken veri dosyası dışa aktarımda yok. Bu, listede hiç kayıt olmadığı anlamına gelmez.')}
           </p>
         ) : people.length === 0 ? (
           <p className="empty-state">{tr(resultCount === 0 && query ? 'Aramayla veya seçili filtrelerle eşleşen kullanıcı bulunamadı.' : resultCount === 0 ? 'Bu listede kayıt bulunmuyor.' : 'Bu sayfada gösterilecek kayıt yok.')}</p>

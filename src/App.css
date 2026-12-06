@@ -602,7 +602,7 @@ tbody tr:last-child td { border-bottom: 0; }
 }
 
 /* Live Instagram sync bar */
-.live-sync-panel { margin-bottom: 14px; }
+.live-sync-panel, .pending-json-panel { margin-bottom: 14px; }
 .live-sync-head { align-items: flex-start; gap: 12px; }
 .live-sync-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 .live-sync-btn { margin-top: 0 !important; }

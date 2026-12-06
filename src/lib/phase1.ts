@@ -215,6 +215,31 @@ function getEventRecords(value: unknown): unknown[] {
   return []
 }
 
+export function parsePendingRequestsJson(value: unknown): FollowPerson[] {
+  const records = getEventRecords(value)
+  const seen = new Set<string>()
+  const people: FollowPerson[] = []
+
+  for (const record of records) {
+    if (!isRecord(record)) continue
+    let person = readPerson(record)
+    if (!person) {
+      const timestamp = getRecordTimestamp(record)
+      person = readPerson({
+        title: getLabelValue(record, /username|user name|kullan.*ad/),
+        string_list_data: [],
+      }, timestamp === null ? null : timestamp / 1000)
+    }
+    if (!person) continue
+    const key = person.username.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    people.push(person)
+  }
+
+  return people
+}
+
 export function consumePhase1Json(data: Phase1Data, sourcePath: string, value: unknown): void {
   const path = sourcePath.replace(/\\/g, '/')
   const normalized = path.toLowerCase()
