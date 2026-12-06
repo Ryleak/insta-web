@@ -1,58 +1,84 @@
-# Insta Web
+<div align="center">
+  <img src="public/archive.svg" alt="Insta Web arşiv ikonu" width="88" height="88">
+  <h1>Insta Web</h1>
+  <p><strong>Instagram arşiviniz, artık gerçekten keşfedilebilir.</strong></p>
+  <p>Dışa aktarımınızı açın. Takiplerinizi, mesajlarınızı, kaydedilenlerinizi ve daha fazlasını kendi tarayıcınızda inceleyin.</p>
+  <p>
+    <a href="#hızlı-başlangıç">Hemen başla</a> ·
+    <a href="docs/USER_GUIDE.md">Kullanım kılavuzu</a> ·
+    <a href="docs/PRIVACY.md">Gizlilik</a>
+  </p>
+</div>
 
-Instagram'dan indirdiğiniz **JSON biçimindeki veri dışa aktarımını** daha kolay inceleyin. Arşivinizi tarayıcıda açın; takip ilişkilerini, etkinlikleri, kaydedilenleri, mesajları ve desteklenen diğer kayıtları arayın, filtreleyin ve düzenli biçimde görüntüleyin.
+---
 
-> **Önemli:** Uygulama Instagram veya Meta tarafından geliştirilmemiştir ve onlarla bağlantılı değildir. Instagram bir Meta şirketidir. Uygulama dışa aktarımınızdaki her dosya türünü yorumladığını garanti etmez; tanınmayan dosyalar envanterde ayrıca gösterilir.
+## Arşivinizde neler var?
 
-## Öne çıkanlar
+Instagram veri dışa aktarımı JSON dosyalarıyla dolu, klasörler arasında dağılmış bir arşivdir. **Insta Web**, bu dosyaları anlamlı ekranlara dönüştürür: arayın, filtreleyin, karşılaştırın ve kendi hızınızda keşfedin.
 
-- ZIP dışa aktarımını veya çıkarılmış arşiv klasörünü açın.
-- Takipçi/takip edilen ilişkilerini, mesajları, kaydedilenleri ve desteklenen etkinlikleri inceleyin.
-- Arama, kategori ve tarih filtreleri, sıralama ve sayfalama kullanın.
-- Hassas kişisel bilgi kategorileri varsayılan olarak gizli başlar.
-- Arşiv sunucuya yüklenmez; uygulama statik dosyalardan oluşur ve backend, analitik veya telemetri içermez.
-- İsteğe bağlı olarak son açılan ZIP bu tarayıcıda yenileme sonrası tekrar açılmak üzere saklanır. ZIP şifrelenmez; arayüzden silinebilir.
+| 👥 Takip ilişkileri | 💬 Mesajlar |
+|:--|:--|
+| Takipçiler, takip ettikleriniz, karşılıklı takip ve sizi takip etmeyenler. | Gelen kutusu, mesaj istekleri, yayınlar ve arşivdeki ekler. |
+| **♡ Kaydedilenler** | **⌁ Etkileşimler ve daha fazlası** |
+| Gönderileri inceleyin; kendi kategorilerinizi oluşturup düzenleyin. | Beğeniler, yorumlar, hikâyeler, aramalar, medya, Threads ve desteklenen diğer arşiv kayıtları. |
+
+> **Sizin arşiviniz, sizin kontrolünüzde.** Dosyalar tarayıcınızda işlenir; uygulamanın arşiv yükleyen bir sunucusu veya analitik sistemi yoktur. Hassas bilgi kategorileri başlangıçta gizlidir.
 
 ## Hızlı başlangıç
 
 ```powershell
 git clone https://github.com/Ryleak/insta-web.git
 cd insta-web
-npm.cmd ci
-npm.cmd run dev
+npm ci
+npm run dev
 ```
 
-Terminalde gösterilen yerel adresi tarayıcıda açın. Ayrıntılar için [Kurulum rehberine](docs/INSTALLATION.md), arşiv açma ve özellikler için [Kullanım kılavuzuna](docs/USER_GUIDE.md) bakın.
+Terminalde görünen yerel adresi açın. Windows PowerShell, `npm` komutunu engellerse `npm.cmd ci` ve `npm.cmd run dev` kullanın.
 
-## Instagram arşivinizi alın
+Ardından Instagram dışa aktarımınızı uygulamada seçin. **ZIP dosyası önerilen içe aktarma yoludur.** Uygulama tanıdığı kayıtları düzenler; anlamlandıramadığı dosyalar envanterde görünür.
 
-Instagram **Hesaplar Merkezi → Bilgilerin ve izinlerin → Bilgilerini dışa aktar** bölümünden cihaza bir dışa aktarım hazırlayın. Uygulamada JSON biçimini ve ZIP dosyasını seçin. Menü adları sürüme ve dile göre değişebilir. Yalnızca seçtiğiniz veri gruplarını indirebilirsiniz; bulunmayan gruplar sıfır etkinlik olarak yorumlanmaz.
+Instagram dışa aktarımınızı hazırlamak için [resmî yardım sayfasına](https://help.instagram.com/181231772500920) bakın. Hesaplar Merkezi menü adları uygulama sürümüne göre değişebilir. JSON biçiminde, ihtiyacınız olan veri gruplarını içeren bir dışa aktarım seçin.
 
-[Instagram'ın resmi yardım sayfası](https://help.instagram.com/181231772500920)
+## Gizliliğin kısa özeti
 
-## Gizlilik ve güvenlik
+- ZIP açma ve JSON işleme tarayıcıda, Web Worker içinde gerçekleşir.
+- Instagram arşiviniz uygulama sunucusuna gönderilmez; bu projede arşiv işleyen bir backend, analitik veya telemetri yoktur.
+- Son açılan ZIP, yenileme sonrası tekrar açılabilmesi için bu tarayıcının IndexedDB alanında saklanabilir. **ZIP şifrelenmez.**
+- **Saklanan ZIP'i sil** kontrolü ZIP'i ve açık arşiv görünümünü kaldırır. Tarayıcı verileri de kaydı silebilir.
+- Uygulama bağlantısını paylaşmanız arşivinizi paylaşmaz. Ancak ortak cihazlarda tarayıcıdaki saklanan ZIP'e başkaları erişebilir.
 
-Dosyalar tarayıcınızda işlenir. Başarılı taramadan sonra seçtiğiniz ZIP, yenileme sonrası yeniden açılabilmesi için bu tarayıcının IndexedDB alanına kaydedilebilir. Saklanan ZIP şifreli değildir ve tarayıcı tarafından temizlenebilir. Arşivi uygulama içindeki **Saklanan ZIP'i sil** kontrolüyle kaldırabilirsiniz.
+> Instagram dışa aktarımınız özel mesajlar, kişiler, konum ve güvenlik bilgileri içerebilir. Arşivinizi GitHub'a, herkese açık issue'lara veya ekran görüntülerine eklemeyin.
 
-Uygulama bağlantısını paylaşmanız arşivinizi paylaşmaz. Yine de Instagram dışa aktarımı mesajlar, kişiler, konum ve güvenlik bilgileri gibi hassas veriler içerebilir; ortak cihazlarda dikkatli olun ve arşiv dosyasını bu depoya yüklemeyin. Ayrıntılar: [Gizlilik ve veri işleme](docs/PRIVACY.md).
-
-## Durum ve bilinen sınırlar
-
-- Uygulama yerel geliştirme ve statik HTTPS barındırma için hazırlanmıştır; bu depo uygulamanın kendisini internette barındırmaz.
-- Masaüstü Chrome, doğrulamanın yapıldığı hedef tarayıcıdır. Diğer tarayıcı ve mobil davranışları ayrıca doğrulanmalıdır.
-- ZIP akışı test edilmiştir. Gerçek klasör seçimi ve işletim sistemi dosya seçicisi otomasyonla doğrulanamamıştır; ZIP kullanımı önerilir.
-- Instagram dışa aktarımlarının yapısı değişebilir. Tanınmayan veya hatalı dosyalar envanterde görünür; eksik veri, Instagram'da hiç etkinlik olmadığı anlamına gelmez.
-- Birden fazla arşiv sürümünü uygulama içinde saklama ve karşılaştırma özelliği yoktur.
-- Herhangi bir açık kaynak lisansı henüz verilmemiştir. Depoyu herkese açık görmek, kodu yeniden kullanma veya dağıtma izni verildiği anlamına gelmez.
+Ayrıntılı açıklama: [Gizlilik ve veri işleme](docs/PRIVACY.md).
 
 ## Belgeler
 
-- [Kurulum, geliştirme ve derleme](docs/INSTALLATION.md)
-- [Kullanım kılavuzu](docs/USER_GUIDE.md)
-- [Gizlilik ve veri işleme](docs/PRIVACY.md)
-- [Güvenlik açığı bildirme](SECURITY.md)
-- [Katkıda bulunma](CONTRIBUTING.md)
+| Belge | İçerik |
+|:--|:--|
+| [Kurulum rehberi](docs/INSTALLATION.md) | Gereksinimler, geliştirme, test ve statik dağıtım |
+| [Kullanım kılavuzu](docs/USER_GUIDE.md) | Arşiv açma, gezinme, arama ve ZIP yönetimi |
+| [Gizlilik ve veri işleme](docs/PRIVACY.md) | Tarayıcıda işleme, IndexedDB ve kullanıcı sorumluluğu |
+| [Güvenlik](SECURITY.md) | Güvenlik sorunlarını güvenli biçimde bildirme |
+| [Katkıda bulunma](CONTRIBUTING.md) | Geliştirme akışı ve katkı ilkeleri |
+
+## Geliştirme
+
+```powershell
+npm ci
+npm run lint
+npm run build
+```
+
+Üretim dosyaları `dist/` klasörüne çıkar. Barındırmak için bu klasörün içeriğini statik bir **HTTPS** sağlayıcısına yükleyin; bu depo uygulamayı canlı olarak barındırmaz.
+
+## Bilmenizde fayda var
+
+- ZIP tarama akışı doğrulanmıştır. Gerçek klasör seçimi tarayıcıya bağlıdır; mümkünse ZIP kullanın.
+- Masaüstü Chrome doğrulanan hedef tarayıcıdır. Diğer tarayıcı ve mobil davranışları ayrıca test edilmelidir.
+- Instagram'ın dışa aktarım yapısı değişebilir. Eksik dosya, ilgili etkinliğin hiç olmadığı anlamına gelmez.
+- Uygulama birden fazla arşiv sürümünü saklayıp karşılaştırmaz.
+- Uygulama yalnızca dışa aktarımı görüntüler; Instagram hesabınızda takip etme veya takipten çıkma işlemi yapmaz.
 
 ## Teknoloji
 
-React, TypeScript, Vite ve tarayıcı içinde çalışan Web Worker. ZIP okuma için `fflate` kullanılır.
+**React · TypeScript · Vite · Web Workers · fflate**
