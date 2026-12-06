@@ -13,6 +13,7 @@ dist-ssr
 dist-extension
 *.local
 *.zip
+!public/insta-web-extension.zip
 instagram-*/
 
 # Local project notes and export-specific test records
