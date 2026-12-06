@@ -27,6 +27,8 @@ import { getPhase5Category } from './lib/phase5'
 import type { Phase5Data, Phase5Record } from './lib/phase5'
 import { getPhase6Category } from './lib/phase6'
 import type { Phase6Data, Phase6Record } from './lib/phase6'
+import { getLocale, setLanguage, t, useLanguage, type Language } from './i18n'
+import { toggleTheme, useTheme } from './theme'
 import './App.css'
 
 const pageSize = 50
@@ -87,9 +89,9 @@ function getStatusLabel(entry: InventoryEntry): string {
   }
 }
 
-function formatDate(timestamp: number | null): string {
-  if (timestamp === null || !Number.isFinite(timestamp)) return 'Tarih yok'
-  return new Date(timestamp).toLocaleString('tr-TR', {
+function formatDate(timestamp: number | null, language: Language = 'tr'): string {
+  if (timestamp === null || !Number.isFinite(timestamp)) return t('Tarih yok', language)
+  return new Date(timestamp).toLocaleString(getLocale(language), {
     dateStyle: 'medium',
     timeStyle: 'short',
   })
@@ -128,6 +130,10 @@ function getMessageSourceCounts(scanResult: ArchiveScanResult): { files: number;
 }
 
 function App() {
+  const language = useLanguage()
+  const theme = useTheme()
+  const locale = getLocale(language)
+  const tr = (value: string) => t(value, language)
   const zipInputRef = useRef<HTMLInputElement>(null)
   const folderInputRef = useRef<HTMLInputElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
@@ -669,7 +675,7 @@ function App() {
   }
 
   async function clearSavedArchive() {
-    if (!window.confirm('Bu tarayıcıda saklanan Instagram ZIP arşivi ve açık kayıtlar silinsin mi?')) return
+    if (!window.confirm(tr('Bu tarayıcıda saklanan Instagram ZIP arşivi ve açık kayıtlar silinsin mi?'))) return
     try {
       await removeLastArchive()
       workerRef.current?.terminate()
@@ -987,8 +993,10 @@ function App() {
           ? `Bu filtrelerle eşleşen kayıt yok. ${phase5SourceErrors} dosya okunamadığından sonuçlar eksik olabilir.`
           : 'Bu filtrelerle eşleşen kayıt yok.'
   const messageSubtitle = phase4SourceCounts.files === 0
-    ? 'Bu dışa aktarımda mesaj dosyası bulunmuyor; mesaj sayısı belirlenemiyor.'
-    : `${messageCount.toLocaleString('tr-TR')} okunabilen mesaj · ${phase4Data?.threads.length ?? 0} konuşma · ${phase4SourceCounts.files} dosya${phase4SourceCounts.errors > 0 ? ` · ${phase4SourceCounts.errors} dosya okunamadı; sonuçlar eksik olabilir` : ''} · dışa aktarım anlık görüntüsü`
+    ? tr('Bu dışa aktarımda mesaj dosyası bulunmuyor; mesaj sayısı belirlenemiyor.')
+    : language === 'en'
+      ? `${messageCount.toLocaleString(locale)} readable messages · ${phase4Data?.threads.length ?? 0} conversations · ${phase4SourceCounts.files} files${phase4SourceCounts.errors > 0 ? ` · ${phase4SourceCounts.errors} files unreadable; results may be incomplete` : ''} · export snapshot`
+      : `${messageCount.toLocaleString(locale)} okunabilen mesaj · ${phase4Data?.threads.length ?? 0} konuşma · ${phase4SourceCounts.files} dosya${phase4SourceCounts.errors > 0 ? ` · ${phase4SourceCounts.errors} dosya okunamadı; sonuçlar eksik olabilir` : ''} · dışa aktarım anlık görüntüsü`
   const messageEmptyMessage = phase4SourceCounts.files === 0
     ? 'Bu arşivde mesaj dosyası bulunmuyor. Bu, hiç mesaj olmadığı anlamına gelmez.'
     : phase4Data?.sources.length === 0
@@ -1022,13 +1030,15 @@ function App() {
         : 'Bu filtrelerle eşleşen etkinlik yok.'
   const activitySubtitle = page === 'interactions'
     ? phase3SourceCounts.files === 0
-      ? 'Bu dışa aktarımda etkileşim dosyası bulunmuyor; kayıt sayısı belirlenemiyor.'
-      : `${(phase3Data?.interactions.length ?? 0).toLocaleString('tr-TR')} okunabilen etkileşim kaydı · ${phase3SourceCounts.files} dosya${phase3SourceCounts.errors > 0 ? ` · ${phase3SourceCounts.errors} dosya okunamadı; sonuçlar eksik olabilir` : ''} · dışa aktarım anlık görüntüsü`
+      ? tr('Bu dışa aktarımda etkileşim dosyası bulunmuyor; kayıt sayısı belirlenemiyor.')
+      : language === 'en'
+        ? `${(phase3Data?.interactions.length ?? 0).toLocaleString(locale)} readable interactions · ${phase3SourceCounts.files} files${phase3SourceCounts.errors > 0 ? ` · ${phase3SourceCounts.errors} files unreadable; results may be incomplete` : ''} · export snapshot`
+        : `${(phase3Data?.interactions.length ?? 0).toLocaleString(locale)} okunabilen etkileşim kaydı · ${phase3SourceCounts.files} dosya${phase3SourceCounts.errors > 0 ? ` · ${phase3SourceCounts.errors} dosya okunamadı; sonuçlar eksik olabilir` : ''} · dışa aktarım anlık görüntüsü`
     : allActivities.length === 0
-      ? 'Bu dışa aktarımda desteklenen etkinlik dosyası bulunmuyor.'
+      ? tr('Bu dışa aktarımda desteklenen etkinlik dosyası bulunmuyor.')
       : !categoryHasActivitySource
-        ? 'Bu kategori için desteklenen etkinlik dosyası yok; envanterdeki dosya sayısı etkinlik sayısı değildir.'
-        : `${visibleActivities.length.toLocaleString('tr-TR')} kayıt · dışa aktarım anlık görüntüsü`
+        ? tr('Bu kategori için desteklenen etkinlik dosyası yok; envanterdeki dosya sayısı etkinlik sayısı değildir.')
+        : tr(`${visibleActivities.length.toLocaleString(locale)} kayıt · dışa aktarım anlık görüntüsü`)
 
   return (
     <div className="app-shell">
@@ -1038,13 +1048,13 @@ function App() {
             ref={menuButtonRef}
             className="menu-button"
             type="button"
-            aria-label="Ana menüyü aç"
+            aria-label={tr('Ana menüyü aç')}
             aria-expanded={isMenuOpen}
             aria-controls="app-navigation"
             onClick={() => setIsMenuOpen(open => !open)}
           >☰</button>
         )}
-        <a className="brand" href="/" aria-label="Arşiv ana sayfa" onClick={event => {
+        <a className="brand" href="/" aria-label={tr('Arşiv ana sayfa')} onClick={event => {
           if (scanResult) {
             event.preventDefault()
             navigate('overview')
@@ -1052,52 +1062,68 @@ function App() {
         }}>
           <span className="brand-mark" aria-hidden="true">A</span>
           <span>
-            <span className="brand-name">Arşiv</span>
-            <span className="brand-sub">Instagram dışa aktarımı</span>
+            <span className="brand-name">{tr('Arşiv')}</span>
+            <span className="brand-sub">{tr('Instagram dışa aktarımı')}</span>
           </span>
         </a>
         {scanResult && (
           <form className="global-search" role="search" onSubmit={runSearch}>
-            <label className="visually-hidden" htmlFor="global-query">Tüm arşivde ara</label>
-            <input id="global-query" value={query} onChange={event => setQuery(event.target.value)} placeholder="Arşivde ara: hesap, yorum, etkinlik…" />
-            <button className="button" type="submit">Ara</button>
+            <label className="visually-hidden" htmlFor="global-query">{tr('Tüm arşivde ara')}</label>
+            <input id="global-query" value={query} onChange={event => setQuery(event.target.value)} placeholder={tr('Arşivde ara: hesap, yorum, etkinlik…')} />
+            <button className="button" type="submit">{tr('Ara')}</button>
           </form>
         )}
         <div className="topbar-spacer" />
-        {scanResult && <span className="crumb">Arşivim <span aria-hidden="true">/</span> <strong>{activeTitle}</strong></span>}
-        <span className="privacy-pill"><span aria-hidden="true">●</span> Yalnızca bu tarayıcıda</span>
+        {scanResult && <span className="crumb">{tr('Arşivim')} <span aria-hidden="true">/</span> <strong>{tr(activeTitle)}</strong></span>}
+        <span className="privacy-pill"><span aria-hidden="true">●</span> {tr('Yalnızca bu tarayıcıda')}</span>
+        <div className="topbar-controls">
+          <div className="lang-switch" role="group" aria-label={tr('Dil seç')}>
+            <button type="button" className={language === 'tr' ? 'active' : ''} aria-pressed={language === 'tr'} onClick={() => setLanguage('tr')}>TR</button>
+            <button type="button" className={language === 'en' ? 'active' : ''} aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>EN</button>
+          </div>
+          <button
+            className="theme-toggle"
+            type="button"
+            aria-label={theme === 'dark' ? tr('Açık temaya geç') : tr('Koyu temaya geç')}
+            aria-pressed={theme === 'dark'}
+            title={theme === 'dark' ? tr('Açık tema') : tr('Koyu tema')}
+            onClick={toggleTheme}
+          >
+            <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>
+          </button>
+        </div>
         {savedArchiveName && (
           <button className="text-button storage-delete" type="button" disabled={scanStatus === 'scanning'} onClick={() => void clearSavedArchive()}>
-            Saklanan ZIP'i sil
+            {tr("Saklanan ZIP'i sil")}
           </button>
         )}
       </header>
 
       {scanResult && isMenuOpen && (
         <>
-          <button className="drawer-scrim" type="button" aria-label="Menüyü kapat" onClick={() => setIsMenuOpen(false)} />
-          <aside className="navigation-drawer" id="app-navigation" aria-label="Ana menü">
+          <button className="drawer-scrim" type="button" aria-label={tr('Menüyü kapat')} onClick={() => setIsMenuOpen(false)} />
+          <aside className="navigation-drawer" id="app-navigation" aria-label={tr('Ana menü')}>
             <div className="drawer-heading">
-              <div><strong>Çalışma alanı</strong><span>Bu oturumda açık arşiv</span></div>
-              <button className="drawer-close" type="button" aria-label="Menüyü kapat" onClick={() => {
+              <div><strong>{tr('Çalışma alanı')}</strong><span>{tr('Bu oturumda açık arşiv')}</span></div>
+              <button className="drawer-close" type="button" aria-label={tr('Menüyü kapat')} onClick={() => {
                 setIsMenuOpen(false)
                 menuButtonRef.current?.focus()
               }}>×</button>
             </div>
-            <nav className="drawer-nav" aria-label="Ana sayfalar">
-              <NavButton active={page === 'overview'} onClick={() => navigate('overview')} icon="⌂">Genel bakış</NavButton>
-              <NavButton active={page === 'follows'} onClick={() => navigate('follows')} icon="♧">Takip ilişkileri</NavButton>
-              <NavButton active={page === 'activity'} onClick={() => navigate('activity')} icon="◷">Etkinlik akışı</NavButton>
-              <NavButton active={page === 'interactions'} onClick={() => navigate('interactions')} icon="♡" count={phase3Data?.interactions.length}>Beğeni ve hikaye etkileşimleri</NavButton>
-              <NavButton active={page === 'messages'} onClick={() => navigate('messages')} icon="✉" count={messageCount}>Mesajlar</NavButton>
-              <NavButton active={page === 'phase5'} onClick={() => navigate('phase5')} icon="▧" count={phase5RecordCount}>Medya ve diğer hareketler</NavButton>
-              <NavButton active={page === 'phase6'} onClick={() => navigate('phase6')} icon="⌑">Kişisel bilgiler ve güvenlik</NavButton>
-              <NavButton active={page === 'search'} onClick={() => navigate('search')} icon="⌕">Arşivde ara</NavButton>
-              <NavButton active={page === 'saved'} onClick={() => navigate('saved')} icon="☆" count={phase2Data?.savedPosts.length}>Kaydedilenler</NavButton>
-              <NavButton active={page === 'inventory'} onClick={() => navigate('inventory')} icon="▣">Dosya envanteri</NavButton>
+            <nav className="drawer-nav" aria-label={tr('Ana sayfalar')}>
+              <NavButton active={page === 'overview'} onClick={() => navigate('overview')} icon="⌂">{tr('Genel bakış')}</NavButton>
+              <NavButton active={page === 'follows'} onClick={() => navigate('follows')} icon="♧">{tr('Takip ilişkileri')}</NavButton>
+              <NavButton active={page === 'activity'} onClick={() => navigate('activity')} icon="◷">{tr('Etkinlik akışı')}</NavButton>
+              <NavButton active={page === 'interactions'} onClick={() => navigate('interactions')} icon="♡" count={phase3Data?.interactions.length}>{tr('Beğeni ve hikaye etkileşimleri')}</NavButton>
+              <NavButton active={page === 'messages'} onClick={() => navigate('messages')} icon="✉" count={messageCount}>{tr('Mesajlar')}</NavButton>
+              <NavButton active={page === 'phase5'} onClick={() => navigate('phase5')} icon="▧" count={phase5RecordCount}>{tr('Medya ve diğer hareketler')}</NavButton>
+              <NavButton active={page === 'phase6'} onClick={() => navigate('phase6')} icon="⌑">{tr('Kişisel bilgiler ve güvenlik')}</NavButton>
+              <NavButton active={page === 'search'} onClick={() => navigate('search')} icon="⌕">{tr('Arşivde ara')}</NavButton>
+              <NavButton active={page === 'saved'} onClick={() => navigate('saved')} icon="☆" count={phase2Data?.savedPosts.length}>{tr('Kaydedilenler')}</NavButton>
+              <NavButton active={page === 'inventory'} onClick={() => navigate('inventory')} icon="▣">{tr('Dosya envanteri')}</NavButton>
             </nav>
-            <p className="drawer-label">Arşiv kategorileri</p>
-            <nav className="drawer-nav" aria-label="Arşiv kategorileri">
+            <p className="drawer-label">{tr('Arşiv kategorileri')}</p>
+            <nav className="drawer-nav" aria-label={tr('Arşiv kategorileri')}>
               {categoryKeys.map(key => (
                 <NavButton
                   active={page === 'category' && selectedCategory === key}
@@ -1105,10 +1131,10 @@ function App() {
                   onClick={() => navigate('category', key)}
                   count={allActivities.filter(activity => activity.category === key).length}
                   icon="◈"
-                >{categoryLabels[key] ?? categoryLabels.other}</NavButton>
+                >{tr(categoryLabels[key] ?? categoryLabels.other)}</NavButton>
               ))}
             </nav>
-            <p className="drawer-privacy">🔒 Açık ZIP bu tarayıcıda saklanır; buradan silebilirsin. Arşiv sunucuya gönderilmez.</p>
+            <p className="drawer-privacy">{tr('🔒 Açık ZIP bu tarayıcıda saklanır; buradan silebilirsin. Arşiv sunucuya gönderilmez.')}</p>
           </aside>
         </>
       )}
@@ -1116,8 +1142,8 @@ function App() {
       <main className="content">
         {!scanResult && archiveRestorePending && scanStatus !== 'scanning' && (
           <section className="status-card" role="status" aria-live="polite">
-            <strong>Bu tarayıcıdaki arşiv kontrol ediliyor…</strong>
-            <p>ZIP seçme ekranı, kayıtlı arşiv kontrol edildikten sonra açılır.</p>
+            <strong>{tr('Bu tarayıcıdaki arşiv kontrol ediliyor…')}</strong>
+            <p>{tr('ZIP seçme ekranı, kayıtlı arşiv kontrol edildikten sonra açılır.')}</p>
           </section>
         )}
 
@@ -1125,27 +1151,42 @@ function App() {
           <>
             <div className="page-heading">
               <div>
-                <p className="eyebrow">INSTAGRAM VERİ ARŞİVİ · YEREL OKUYUCU</p>
-                <h1>Arşivini aç</h1>
-                <p className="subtitle">Instagram ZIP dosyanı veya dışa aktarılmış klasörü seç. İçerik tarayıcıdan çıkmaz.</p>
+                <p className="eyebrow">{tr('INSTAGRAM VERİ ARŞİVİ · YEREL OKUYUCU')}</p>
+                <h1>{tr('Arşivini aç')}</h1>
+                <p className="subtitle">{tr('Instagram ZIP dosyanı veya dışa aktarılmış klasörü seç. İçerik tarayıcıdan çıkmaz.')}</p>
               </div>
             </div>
             <section className="import-card" aria-labelledby="import-title">
               <div className="import-icon" aria-hidden="true">↥</div>
-              <h2 id="import-title">Instagram arşivini ekle</h2>
-              <p className="import-copy">ZIP dosyanı seç veya bilgisayarından çıkarılmış klasörü aç.</p>
+              <h2 id="import-title">{tr('Instagram arşivini ekle')}</h2>
+              <p className="import-copy">{tr('ZIP dosyanı seç veya bilgisayarından çıkarılmış klasörü aç.')}</p>
               <details className="download-guide">
-                <summary>Instagram arşivimi nereden indirebilirim?</summary>
+                <summary>{tr('Instagram arşivimi nereden indirebilirim?')}</summary>
                 <div className="download-guide-content">
-                  <p>Instagram'da <strong>Hesaplar Merkezi</strong> içinden dışa aktarım oluştur:</p>
-                  <ol>
-                    <li>Profil menüsünden <strong>Hesaplar Merkezi</strong>'ni aç.</li>
-                    <li><strong>Bilgilerin ve izinlerin</strong> bölümünde <strong>Bilgilerini dışa aktar</strong> seçeneğine git ve dışa aktarım oluştur.</li>
-                    <li>Instagram profilini ve <strong>Cihaza aktar</strong> seçeneğini belirle. Yalnızca bazı bilgileri indirme seçeneği varsa, istediğin veri gruplarını seçebilirsin.</li>
-                    <li>İndirme hazır olduğunda ZIP dosyasını indir ve yukarıdan seç.</li>
-                  </ol>
-                  <p className="download-guide-note">Menü adları uygulama dili ve sürümüne göre değişebilir. Kısmi dışa aktarım seçtiysen uygulama yalnızca bulunan verileri gösterir.</p>
-                  <a href="https://help.instagram.com/181231772500920" target="_blank" rel="noopener noreferrer">Instagram'ın resmi dışa aktarım yardımını aç</a>
+                  {language === 'en' ? (
+                    <>
+                      <p>Create an export in Instagram’s <strong>Accounts Center</strong>:</p>
+                      <ol>
+                        <li>Open <strong>Accounts Center</strong> from your profile menu.</li>
+                        <li>Go to <strong>Your information and permissions</strong> → <strong>Download your information</strong> and request an export.</li>
+                        <li>Select your Instagram profile and choose <strong>Download to device</strong> in JSON format. You can also select only specific data groups.</li>
+                        <li>When ready, download the ZIP file and select it above.</li>
+                      </ol>
+                      <p className="download-guide-note">Menu labels may vary by app version and language. Partial exports are supported; only included data groups are shown.</p>
+                    </>
+                  ) : (
+                    <>
+                      <p>Instagram'da <strong>Hesaplar Merkezi</strong> içinden dışa aktarım oluştur:</p>
+                      <ol>
+                        <li>Profil menüsünden <strong>Hesaplar Merkezi</strong>'ni aç.</li>
+                        <li><strong>Bilgilerin ve izinlerin</strong> bölümünde <strong>Bilgilerini dışa aktar</strong> seçeneğine git ve dışa aktarım oluştur.</li>
+                        <li>Instagram profilini ve <strong>Cihaza aktar</strong> seçeneğini belirle. Yalnızca bazı bilgileri indirme seçeneği varsa, istediğin veri gruplarını seçebilirsin.</li>
+                        <li>İndirme hazır olduğunda ZIP dosyasını indir ve yukarıdan seç.</li>
+                      </ol>
+                      <p className="download-guide-note">Menü adları uygulama dili ve sürümüne göre değişebilir. Kısmi dışa aktarım seçtiysen uygulama yalnızca bulunan verileri gösterir.</p>
+                    </>
+                  )}
+                  <a href="https://help.instagram.com/181231772500920" target="_blank" rel="noopener noreferrer">{tr("Instagram'ın resmi dışa aktarım yardımını aç")}</a>
                 </div>
               </details>
               <div
@@ -1158,22 +1199,26 @@ function App() {
                 onDrop={handleDrop}
               >
                 <span className="drop-icon" aria-hidden="true">▣</span>
-                <strong>ZIP arşivini buraya bırak</strong>
-                <span>veya bilgisayarından seç</span>
-                <button className="button primary" type="button" onClick={() => zipInputRef.current?.click()}>ZIP dosyası seç</button>
-                <input ref={zipInputRef} className="visually-hidden" type="file" accept=".zip,application/zip" aria-label="Instagram ZIP arşivi seç" onChange={handleZipChange} />
+                <strong>{tr('ZIP arşivini buraya bırak')}</strong>
+                <span>{tr('veya bilgisayarından seç')}</span>
+                <button className="button primary" type="button" onClick={() => zipInputRef.current?.click()}>{tr('ZIP dosyası seç')}</button>
+                <input ref={zipInputRef} className="visually-hidden" type="file" accept=".zip,application/zip" aria-label={tr('Instagram ZIP arşivi seç')} onChange={handleZipChange} />
               </div>
               <div className="folder-row">
                 <div>
-                  <strong>ZIP yerine klasör mü kullanıyorsun?</strong>
-                  <span>{folderSelectionSupported ? 'Çıkarılmış Instagram klasörünü seçebilirsin.' : 'Bu tarayıcı klasör seçimini desteklemiyor.'}</span>
+                  <strong>{tr('ZIP yerine klasör mü kullanıyorsun?')}</strong>
+                  <span>{folderSelectionSupported ? tr('Çıkarılmış Instagram klasörünü seçebilirsin.') : tr('Bu tarayıcı klasör seçimini desteklemiyor.')}</span>
                 </div>
-                <button className="button" type="button" disabled={!folderSelectionSupported} onClick={() => folderInputRef.current?.click()}>Klasör seç</button>
-                <input ref={folderInputRef} className="visually-hidden" type="file" multiple aria-label="Çıkarılmış Instagram arşiv klasörü seç" onChange={handleFolderChange} />
+                <button className="button" type="button" disabled={!folderSelectionSupported} onClick={() => folderInputRef.current?.click()}>{tr('Klasör seç')}</button>
+                <input ref={folderInputRef} className="visually-hidden" type="file" multiple aria-label={tr('Çıkarılmış Instagram arşiv klasörü seç')} onChange={handleFolderChange} />
               </div>
               <div className="privacy-note">
                 <span aria-hidden="true">🔒</span>
-                <p><strong>Gizliliğin korunur.</strong> ZIP tarayıcıdaki Web Worker'da okunur ve başarılı taramadan sonra yalnızca bu tarayıcıda saklanır; sunucuya gönderilmez. Saklama şifreli değildir. İstediğinde üst menüden silebilirsin. Seçilen klasör saklanmaz.</p>
+                {language === 'en' ? (
+                  <p><strong>Your privacy is protected.</strong> The ZIP is parsed in a browser Web Worker and stored locally in this browser after a successful scan; it is never sent to a server. Local storage is not encrypted. You can delete it anytime from the top bar. Selected folders are not stored.</p>
+                ) : (
+                  <p><strong>Gizliliğin korunur.</strong> ZIP tarayıcıdaki Web Worker'da okunur ve başarılı taramadan sonra yalnızca bu tarayıcıda saklanır; sunucuya gönderilmez. Saklama şifreli değildir. İstediğinde üst menüden silebilirsin. Seçilen klasör saklanmaz.</p>
+                )}
               </div>
             </section>
           </>
@@ -1182,18 +1227,18 @@ function App() {
         {scanStatus === 'scanning' && scanProgress && (
           <section className="status-card" aria-live="polite">
             <div className="status-heading">
-              <strong>Arşiv taranıyor…</strong>
-              <button className="text-button" type="button" onClick={cancelScan}>İptal et</button>
+              <strong>{tr('Arşiv taranıyor…')}</strong>
+              <button className="text-button" type="button" onClick={cancelScan}>{tr('İptal et')}</button>
             </div>
-            <progress max={100} value={progressValue} aria-label="Arşiv tarama ilerlemesi" />
+            <progress max={100} value={progressValue} aria-label={tr('Arşiv tarama ilerlemesi')} />
             <p>{scanProgress.totalBytes
-              ? `${formatBytes(scanProgress.processedBytes)} / ${formatBytes(scanProgress.totalBytes)} okundu`
-              : `${scanProgress.processedFiles} / ${scanProgress.totalFiles ?? 0} dosya tarandı`}</p>
+              ? tr(`${formatBytes(scanProgress.processedBytes)} / ${formatBytes(scanProgress.totalBytes)} okundu`)
+              : tr(`${scanProgress.processedFiles} / ${scanProgress.totalFiles ?? 0} dosya tarandı`)}</p>
           </section>
         )}
-        {scanStatus === 'error' && <div className="notice error-notice" role="alert">{errorMessage}</div>}
-        {scanStatus === 'cancelled' && <div className="notice" role="status">Tarama iptal edildi. Dosyalar saklanmadı.</div>}
-        {archiveStorageMessage && <div className="notice" role="status">{archiveStorageMessage}</div>}
+        {scanStatus === 'error' && <div className="notice error-notice" role="alert">{tr(errorMessage)}</div>}
+        {scanStatus === 'cancelled' && <div className="notice" role="status">{tr('Tarama iptal edildi. Dosyalar saklanmadı.')}</div>}
+        {archiveStorageMessage && <div className="notice" role="status">{tr(archiveStorageMessage)}</div>}
 
         {scanResult && phase1Data && phase2Data && phase3Data && phase4Data && phase5Data && phase6Data && (
           <section className="workspace" aria-live="polite">
@@ -1412,11 +1457,11 @@ function App() {
                 onImportSettings={file => { void handleImportSavedSettings(file) }}
               />
             )}
-            <input ref={zipInputRef} className="visually-hidden" type="file" accept=".zip,application/zip" aria-label="Instagram ZIP arşivi seç" onChange={handleZipChange} />
+            <input ref={zipInputRef} className="visually-hidden" type="file" accept=".zip,application/zip" aria-label={tr('Instagram ZIP arşivi seç')} onChange={handleZipChange} />
           </section>
         )}
       </main>
-      <footer className="footer">Arşiv yalnızca seçtiğin dosyayı inceler. Bu uygulamadan Instagram'da işlem yapılamaz.</footer>
+      <footer className="footer">{tr("Arşiv yalnızca seçtiğin dosyayı inceler. Bu uygulamadan Instagram'da işlem yapılamaz.")}</footer>
     </div>
   )
 }
@@ -1428,11 +1473,13 @@ function NavButton({ active, children, icon, count, onClick }: {
   count?: number
   onClick: () => void
 }) {
+  const language = useLanguage()
+  const locale = getLocale(language)
   return (
     <button className={`nav-item${active ? ' active' : ''}`} type="button" aria-current={active ? 'page' : undefined} onClick={onClick}>
       <span className="nav-icon" aria-hidden="true">{icon}</span>
       <span className="nav-text">{children}</span>
-      {count !== undefined && count > 0 && <span className="nav-count">{count.toLocaleString('tr-TR')}</span>}
+      {count !== undefined && count > 0 && <span className="nav-count">{count.toLocaleString(locale)}</span>}
     </button>
   )
 }
@@ -1449,6 +1496,9 @@ function Overview({ scanResult, phase1Data, phase3Data, activities, followers, f
   onChooseArchive: () => void
   onSetFollowList: (list: FollowList) => void
 }) {
+  const language = useLanguage()
+  const locale = getLocale(language)
+  const tr = (value: string) => t(value, language)
   const recentActivities = [...activities]
     .sort((left, right) => (right.occurredAt ?? 0) - (left.occurredAt ?? 0))
     .slice(0, 6)
@@ -1457,43 +1507,43 @@ function Overview({ scanResult, phase1Data, phase3Data, activities, followers, f
     <>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">GENEL BAKIŞ · {scanResult.source === 'zip' ? 'ZIP ARŞİVİ' : 'ÇIKARILMIŞ KLASÖR'}</p>
-          <h1>Arşivindeki kayıtlar</h1>
-          <p className="subtitle">Yüklenen arşiv, oluşturulduğu tarihteki verilerin anlık görüntüsüdür; güncel Instagram durumunu göstermez.</p>
+          <p className="eyebrow">{tr(scanResult.source === 'zip' ? 'GENEL BAKIŞ · ZIP ARŞİVİ' : 'GENEL BAKIŞ · ÇIKARILMIŞ KLASÖR')}</p>
+          <h1>{tr('Arşivindeki kayıtlar')}</h1>
+          <p className="subtitle">{tr('Yüklenen arşiv, oluşturulduğu tarihteki verilerin anlık görüntüsüdür; güncel Instagram durumunu göstermez.')}</p>
         </div>
-        <button className="button" type="button" onClick={onChooseArchive}>Başka arşiv seç</button>
+        <button className="button" type="button" onClick={onChooseArchive}>{tr('Başka arşiv seç')}</button>
       </div>
       <div className="summary-grid">
-        <SummaryCard label="Takipçi" value={followers?.length ?? null} note={followers ? 'Arşivdeki liste' : 'Dosya dışa aktarımda yok'} />
-        <SummaryCard label="Takip edilen" value={following?.length ?? null} note={following ? 'Arşivdeki liste' : 'Dosya dışa aktarımda yok'} />
-        <SummaryCard label="Seni takip etmeyenler" value={notFollowingBack?.length ?? null} note={notFollowingBack ? 'Takip edilenler arasından' : 'İki liste de gerekli'} tone="warning" />
-        <SummaryCard label="Etkinlik kaydı" value={activities.length > 0 || phase1Data.activitySources.length > 0 || phase3Data.interactionSources.length > 0 ? activities.length : null} note={activities.length > 0 ? 'Faz 1 ve 3 kaynaklarından' : 'Etkinlik dosyası yok'} />
+        <SummaryCard label={tr('Takipçi')} value={followers?.length ?? null} note={tr(followers ? 'Arşivdeki liste' : 'Dosya dışa aktarımda yok')} />
+        <SummaryCard label={tr('Takip edilen')} value={following?.length ?? null} note={tr(following ? 'Arşivdeki liste' : 'Dosya dışa aktarımda yok')} />
+        <SummaryCard label={tr('Seni takip etmeyenler')} value={notFollowingBack?.length ?? null} note={tr(notFollowingBack ? 'Takip edilenler arasından' : 'İki liste de gerekli')} tone="warning" />
+        <SummaryCard label={tr('Etkinlik kaydı')} value={activities.length > 0 || phase1Data.activitySources.length > 0 || phase3Data.interactionSources.length > 0 ? activities.length : null} note={tr(activities.length > 0 ? 'Faz 1 ve 3 kaynaklarından' : 'Etkinlik dosyası yok')} />
       </div>
 
       <div className="dashboard-grid">
         <section className="panel" aria-labelledby="home-activity-heading">
           <div className="panel-heading">
-            <div><h2 id="home-activity-heading">Arşivdeki son etkinlikler</h2><p>Desteklenen kaynak dosyalardaki tarihli kayıtlar</p></div>
-            <button className="text-button" type="button" onClick={() => onNavigate('activity')}>Tüm akışı gör →</button>
+            <div><h2 id="home-activity-heading">{tr('Arşivdeki son etkinlikler')}</h2><p>{tr('Desteklenen kaynak dosyalardaki tarihli kayıtlar')}</p></div>
+            <button className="text-button" type="button" onClick={() => onNavigate('activity')}>{tr('Tüm akışı gör →')}</button>
           </div>
           {recentActivities.length > 0 ? <ActivityList activities={recentActivities} /> : (
-            <p className="empty-state">Bu arşivde gösterilebilecek etkinlik kaydı yok. Eksik dosyalar sıfır etkinlik anlamına gelmez.</p>
+            <p className="empty-state">{tr('Bu arşivde gösterilebilecek etkinlik kaydı yok. Eksik dosyalar sıfır etkinlik anlamına gelmez.')}</p>
           )}
         </section>
         <section className="panel" aria-labelledby="quick-follows-heading">
           <div className="panel-heading">
-            <div><h2 id="quick-follows-heading">Takip özeti</h2><p>Yalnızca arşivde bulunan listeler kullanılır</p></div>
-            <button className="text-button" type="button" onClick={() => onNavigate('follows')}>Tüm ilişkiler →</button>
+            <div><h2 id="quick-follows-heading">{tr('Takip özeti')}</h2><p>{tr('Yalnızca arşivde bulunan listeler kullanılır')}</p></div>
+            <button className="text-button" type="button" onClick={() => onNavigate('follows')}>{tr('Tüm ilişkiler →')}</button>
           </div>
           <div className="quick-stats">
             <button type="button" onClick={() => { onSetFollowList('following'); onNavigate('follows') }}>
-              <span>Takip ettiklerin</span><strong>{following?.length.toLocaleString('tr-TR') ?? '—'}</strong>
+              <span>{tr('Takip ettiklerin')}</span><strong>{following?.length.toLocaleString(locale) ?? '—'}</strong>
             </button>
             <button type="button" onClick={() => { onSetFollowList('followers'); onNavigate('follows') }}>
-              <span>Takipçilerin</span><strong>{followers?.length.toLocaleString('tr-TR') ?? '—'}</strong>
+              <span>{tr('Takipçilerin')}</span><strong>{followers?.length.toLocaleString(locale) ?? '—'}</strong>
             </button>
             <button className="not-following-card" type="button" onClick={() => { onSetFollowList('not-following-back'); onNavigate('follows') }}>
-              <span>Seni takip etmeyenler</span><strong>{notFollowingBack?.length.toLocaleString('tr-TR') ?? '—'}</strong>
+              <span>{tr('Seni takip etmeyenler')}</span><strong>{notFollowingBack?.length.toLocaleString(locale) ?? '—'}</strong>
             </button>
           </div>
         </section>
@@ -1501,15 +1551,20 @@ function Overview({ scanResult, phase1Data, phase3Data, activities, followers, f
 
       <section className="panel archive-summary">
         <div className="panel-heading">
-          <div><h2>Arşiv özeti</h2><p>{formatBytes(scanResult.archiveBytes)} · {scanResult.totalFiles.toLocaleString('tr-TR')} dosya · {scanResult.parsedJsonFiles.toLocaleString('tr-TR')} JSON okundu</p></div>
-          <button className="text-button" type="button" onClick={() => onNavigate('inventory')}>Dosya envanterini aç →</button>
+          <div>
+            <h2>{tr('Arşiv özeti')}</h2>
+            <p>{language === 'en'
+              ? `${formatBytes(scanResult.archiveBytes)} · ${scanResult.totalFiles.toLocaleString(locale)} files · ${scanResult.parsedJsonFiles.toLocaleString(locale)} JSON parsed`
+              : `${formatBytes(scanResult.archiveBytes)} · ${scanResult.totalFiles.toLocaleString(locale)} dosya · ${scanResult.parsedJsonFiles.toLocaleString(locale)} JSON okundu`}</p>
+          </div>
+          <button className="text-button" type="button" onClick={() => onNavigate('inventory')}>{tr('Dosya envanterini aç →')}</button>
         </div>
         <div className="category-grid">
           {scanResult.categories.filter(category => category.fileCount > 0).slice(0, 8).map(category => (
             <div className="category-row" key={category.key}>
               <span className="category-dot" aria-hidden="true" />
-              <span className="category-name">{category.label}</span>
-              <span className="category-count">{category.fileCount.toLocaleString('tr-TR')} dosya</span>
+              <span className="category-name">{tr(category.label)}</span>
+              <span className="category-count">{tr(`${category.fileCount.toLocaleString(locale)} dosya`)}</span>
             </div>
           ))}
         </div>
@@ -1557,94 +1612,100 @@ function FollowView({
   onMonth: (value: string) => void
   onPage: (value: number) => void
 }) {
+  const language = useLanguage()
+  const locale = getLocale(language)
+  const tr = (value: string) => t(value, language)
   const options: FollowList[] = ['following', 'followers', 'mutual', 'not-following-back', 'pending', 'recent', 'unfollowed']
 
   return (
     <>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">BAĞLANTILAR · DIŞA AKTARIM ANLIK GÖRÜNTÜSÜ</p>
-          <h1>Takip ilişkileri</h1>
-          <p className="subtitle">Karşılaştırma yalnızca dışa aktarımdaki takipçi ve takip edilen listeleri kullanır.</p>
+          <p className="eyebrow">{tr('BAĞLANTILAR · DIŞA AKTARIM ANLIK GÖRÜNTÜSÜ')}</p>
+          <h1>{tr('Takip ilişkileri')}</h1>
+          <p className="subtitle">{tr('Karşılaştırma yalnızca dışa aktarımdaki takipçi ve takip edilen listeleri kullanır.')}</p>
         </div>
       </div>
-      <div className="follow-tabs" aria-label="Takip listesi">
+      <div className="follow-tabs" aria-label={tr('Takip listesi')}>
         {options.map(option => (
           <button type="button" key={option} className={selected === option ? 'selected' : ''} aria-pressed={selected === option} onClick={() => onSelect(option)}>
-            {followLabels[option]}
+            {tr(followLabels[option])}
           </button>
         ))}
       </div>
       <section className="follow-highlight">
         <div>
-          <strong>{followLabels[selected]}</strong>
-          <span>{sourcePeople ? `${sourcePeople.length.toLocaleString('tr-TR')} kayıt · anlık görüntü` : 'Gerekli dosya dışa aktarımda yok; sayı hesaplanamıyor.'}</span>
+          <strong>{tr(followLabels[selected])}</strong>
+          <span>{sourcePeople ? tr(`${sourcePeople.length.toLocaleString(locale)} kayıt · anlık görüntü`) : tr('Gerekli dosya dışa aktarımda yok; sayı hesaplanamıyor.')}</span>
         </div>
-        <strong className="follow-number">{sourcePeople?.length.toLocaleString('tr-TR') ?? '—'}</strong>
+        <strong className="follow-number">{sourcePeople?.length.toLocaleString(locale) ?? '—'}</strong>
       </section>
       <section className="panel" aria-labelledby="follow-list-title">
         <div className="panel-heading follow-toolbar">
-          <div><h2 id="follow-list-title">{followLabels[selected]}</h2><p>Arama, tarih filtreleri ve sıralama yalnızca bu oturumda uygulanır.</p></div>
+          <div><h2 id="follow-list-title">{tr(followLabels[selected])}</h2><p>{tr('Arama, tarih filtreleri ve sıralama yalnızca bu oturumda uygulanır.')}</p></div>
           <div className="toolbar">
-            <label className="visually-hidden" htmlFor="follow-query">Kullanıcı adında ara</label>
-            <input id="follow-query" className="search-input" value={query} onChange={event => onQuery(event.target.value)} placeholder="Kullanıcı adı ara…" />
-            <label className="visually-hidden" htmlFor="follow-year">Takip yılına göre filtrele</label>
+            <label className="visually-hidden" htmlFor="follow-query">{tr('Kullanıcı adında ara')}</label>
+            <input id="follow-query" className="search-input" value={query} onChange={event => onQuery(event.target.value)} placeholder={tr('Kullanıcı adı ara…')} />
+            <label className="visually-hidden" htmlFor="follow-year">{tr('Takip yılına göre filtrele')}</label>
             <select id="follow-year" value={year} onChange={event => onYear(event.target.value)}>
-              <option value="all">Tüm yıllar</option>
+              <option value="all">{tr('Tüm yıllar')}</option>
               {years.map(value => <option key={value} value={value}>{value}</option>)}
-              <option value="unknown">Tarihi olmayanlar</option>
+              <option value="unknown">{tr('Tarihi olmayanlar')}</option>
             </select>
-            <label className="visually-hidden" htmlFor="follow-month">Takip ayına göre filtrele</label>
+            <label className="visually-hidden" htmlFor="follow-month">{tr('Takip ayına göre filtrele')}</label>
             <select id="follow-month" value={month} disabled={year === 'all' || year === 'unknown'} onChange={event => onMonth(event.target.value)}>
-              <option value="all">Tüm aylar</option>
+              <option value="all">{tr('Tüm aylar')}</option>
               {months.map(value => (
                 <option key={value} value={value}>
-                  {new Date(2020, value).toLocaleString('tr-TR', { month: 'long' })}
+                  {new Date(2020, value).toLocaleString(locale, { month: 'long' })}
                 </option>
               ))}
             </select>
-            <label className="visually-hidden" htmlFor="follow-sort">Takip listesini sırala</label>
+            <label className="visually-hidden" htmlFor="follow-sort">{tr('Takip listesini sırala')}</label>
             <select id="follow-sort" value={sort} onChange={event => onSort(event.target.value as typeof sort)}>
-              <option value="username-asc">Kullanıcı adı (A–Z)</option>
-              <option value="username-desc">Kullanıcı adı (Z–A)</option>
-              <option value="recent">Tarih (en yeni)</option>
+              <option value="username-asc">{tr('Kullanıcı adı (A–Z)')}</option>
+              <option value="username-desc">{tr('Kullanıcı adı (Z–A)')}</option>
+              <option value="recent">{tr('Tarih (en yeni)')}</option>
             </select>
           </div>
         </div>
         {sourcePeople === null ? (
-          <p className="empty-state">Bu listeyi oluşturmak için gereken veri dosyası dışa aktarımda yok. Bu, listede hiç kayıt olmadığı anlamına gelmez.</p>
+          <p className="empty-state">{tr('Bu listeyi oluşturmak için gereken veri dosyası dışa aktarımda yok. Bu, listede hiç kayıt olmadığı anlamına gelmez.')}</p>
         ) : people.length === 0 ? (
-          <p className="empty-state">{resultCount === 0 && query ? 'Aramayla veya seçili filtrelerle eşleşen kullanıcı bulunamadı.' : resultCount === 0 ? 'Bu listede kayıt bulunmuyor.' : 'Bu sayfada gösterilecek kayıt yok.'}</p>
+          <p className="empty-state">{tr(resultCount === 0 && query ? 'Aramayla veya seçili filtrelerle eşleşen kullanıcı bulunamadı.' : resultCount === 0 ? 'Bu listede kayıt bulunmuyor.' : 'Bu sayfada gösterilecek kayıt yok.')}</p>
         ) : (
           <div className="people-list">
             {people.map(person => <PersonRow key={person.username} person={person} />)}
           </div>
         )}
         {sourcePeople !== null && resultCount > 0 && (
-          <nav className="pagination follow-pagination" aria-label="Takip listesi sayfaları">
-            <span>{(page * pageSize + 1).toLocaleString('tr-TR')}–{Math.min((page + 1) * pageSize, resultCount).toLocaleString('tr-TR')} / {resultCount.toLocaleString('tr-TR')} hesap</span>
+          <nav className="pagination follow-pagination" aria-label={tr('Takip listesi sayfaları')}>
+            <span>{(page * pageSize + 1).toLocaleString(locale)}–{Math.min((page + 1) * pageSize, resultCount).toLocaleString(locale)} / {resultCount.toLocaleString(locale)} {language === 'en' ? 'accounts' : 'hesap'}</span>
             <div>
-              <button className="button" type="button" disabled={page === 0} onClick={() => onPage(page - 1)}>Önceki</button>
+              <button className="button" type="button" disabled={page === 0} onClick={() => onPage(page - 1)}>{tr('Önceki')}</button>
               <span className="page-indicator">{page + 1} / {pageCount}</span>
-              <button className="button" type="button" disabled={page + 1 >= pageCount} onClick={() => onPage(page + 1)}>Sonraki</button>
+              <button className="button" type="button" disabled={page + 1 >= pageCount} onClick={() => onPage(page + 1)}>{tr('Sonraki')}</button>
             </div>
           </nav>
         )}
-        <p className="snapshot-note">Takipten çıkarma işlemi yapılmaz. Profili Instagram'da açıp işlemi kendin gerçekleştirebilirsin.</p>
+        <p className="snapshot-note">{tr("Takipten çıkarma işlemi yapılmaz. Profili Instagram'da açıp işlemi kendin gerçekleştirebilirsin.")}</p>
       </section>
     </>
   )
 }
 
 function PersonRow({ person }: { person: FollowPerson }) {
+  const language = useLanguage()
+  const locale = getLocale(language)
+  const tr = (value: string) => t(value, language)
   return (
     <div className="person-row">
-      <span className="person-avatar" aria-hidden="true">{person.username.slice(0, 1).toLocaleUpperCase('tr-TR')}</span>
+      <span className="person-avatar" aria-hidden="true">{person.username.slice(0, 1).toLocaleUpperCase(locale)}</span>
       <div className="person-copy">
         <strong>{person.username}</strong>
-        <small>{person.timestamp === null ? 'Tarih yok' : formatDate(person.timestamp)}</small>
+        <small>{person.timestamp === null ? tr('Tarih yok') : formatDate(person.timestamp, language)}</small>
       </div>
-      <a className="profile-link" href={person.profileUrl} target="_blank" rel="noopener noreferrer">Instagram’da profili aç ↗</a>
+      <a className="profile-link" href={person.profileUrl} target="_blank" rel="noopener noreferrer">{tr('Instagram’da profili aç ↗')}</a>
     </div>
   )
 }
@@ -1708,6 +1769,9 @@ function SavedView({
   onExportSettings: () => void
   onImportSettings: (file?: File) => void
 }) {
+  const language = useLanguage()
+  const locale = getLocale(language)
+  const tr = (value: string) => t(value, language)
   const [categoryDraft, setCategoryDraft] = useState('')
   const importInputRef = useRef<HTMLInputElement>(null)
 
@@ -1715,24 +1779,24 @@ function SavedView({
     <>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">KAYDEDİLENLER · DIŞA AKTARIM ANLIK GÖRÜNTÜSÜ</p>
-          <h1>Kaydedilen gönderiler</h1>
-          <p className="subtitle">Gönderi bilgileri yalnızca seçtiğin arşivden okunur. Kategoriler bu oturumda tutulur; kalıcı olması için ayar JSON’unu indir.</p>
+          <p className="eyebrow">{tr('KAYDEDİLENLER · DIŞA AKTARIM ANLIK GÖRÜNTÜSÜ')}</p>
+          <h1>{tr('Kaydedilen gönderiler')}</h1>
+          <p className="subtitle">{tr('Gönderi bilgileri yalnızca seçtiğin arşivden okunur. Kategoriler bu oturumda tutulur; kalıcı olması için ayar JSON’unu indir.')}</p>
         </div>
       </div>
 
       <section className="saved-toolbar panel" aria-labelledby="saved-settings-title">
         <div className="panel-heading">
-          <div><h2 id="saved-settings-title">Koleksiyon kategorileri</h2><p>Kendi kategorilerini oluştur, gönderilere ata ve ayarlarını isteğe bağlı aktar.</p></div>
+          <div><h2 id="saved-settings-title">{tr('Koleksiyon kategorileri')}</h2><p>{tr('Kendi kategorilerini oluştur, gönderilere ata ve ayarlarını isteğe bağlı aktar.')}</p></div>
           <div className="toolbar">
-            <button className="button" type="button" onClick={onExportSettings}>Ayarları JSON indir</button>
-            <button className="button" type="button" onClick={() => importInputRef.current?.click()}>Ayarları içe aktar</button>
+            <button className="button" type="button" onClick={onExportSettings}>{tr('Ayarları JSON indir')}</button>
+            <button className="button" type="button" onClick={() => importInputRef.current?.click()}>{tr('Ayarları içe aktar')}</button>
             <input
               ref={importInputRef}
               className="visually-hidden"
               type="file"
               accept=".json,application/json"
-              aria-label="Kategori ayarları JSON dosyası seç"
+              aria-label={tr('Kategori ayarları JSON dosyası seç')}
               onChange={event => {
                 onImportSettings(event.currentTarget.files?.[0])
                 event.currentTarget.value = ''
@@ -1745,83 +1809,85 @@ function SavedView({
             event.preventDefault()
             if (onAddCategory(categoryDraft)) setCategoryDraft('')
           }}>
-            <label htmlFor="saved-category-name">Yeni kategori</label>
+            <label htmlFor="saved-category-name">{tr('Yeni kategori')}</label>
             <div>
               <input
                 id="saved-category-name"
                 value={categoryDraft}
                 maxLength={60}
                 onChange={event => setCategoryDraft(event.target.value)}
-                placeholder="Örn. Daha sonra bak"
+                placeholder={tr('Örn. Daha sonra bak')}
               />
-              <button className="button primary" type="submit" disabled={!categoryDraft.trim() || settings.categories.length >= 100}>Oluştur</button>
+              <button className="button primary" type="submit" disabled={!categoryDraft.trim() || settings.categories.length >= 100}>{tr('Oluştur')}</button>
             </div>
           </form>
           {settings.categories.length > 0 ? (
-            <div className="saved-category-chips" aria-label="Kullanıcı kategorileri">
+            <div className="saved-category-chips" aria-label={tr('Kullanıcı kategorileri')}>
               {settings.categories.map(category => (
                 <span className="saved-category-chip" key={category}>
                   {category}
-                  <button type="button" aria-label={`${category} kategorisini kaldır`} onClick={() => onRemoveCategory(category)}>×</button>
+                  <button type="button" aria-label={tr(`${category} kategorisini kaldır`)} onClick={() => onRemoveCategory(category)}>×</button>
                 </span>
               ))}
             </div>
-          ) : <p className="saved-help">Henüz kullanıcı kategorisi yok. Instagram’dan gelen koleksiyonlar aşağıda ayrıca listelenir.</p>}
+          ) : <p className="saved-help">{tr('Henüz kullanıcı kategorisi yok. Instagram’dan gelen koleksiyonlar aşağıda ayrıca listelenir.')}</p>}
         </div>
-        {notice && <p className={`saved-notice${noticeIsError ? ' is-error' : ''}`} role={noticeIsError ? 'alert' : 'status'}>{notice}</p>}
+        {notice && <p className={`saved-notice${noticeIsError ? ' is-error' : ''}`} role={noticeIsError ? 'alert' : 'status'}>{tr(notice)}</p>}
       </section>
 
       <section className="panel saved-collections" aria-labelledby="saved-collections-title">
         <div className="panel-heading">
-          <div><h2 id="saved-collections-title">Dışa aktarım koleksiyonları</h2><p>{collectionFiles > 0
-            ? `${data.collections.length.toLocaleString('tr-TR')} koleksiyon kaydı${collectionFileErrors > 0 ? ` · ${collectionFileErrors} dosya okunamadı` : ''}`
-            : 'Koleksiyon dosyası dışa aktarımda bulunamadı'}</p></div>
+          <div><h2 id="saved-collections-title">{tr('Dışa aktarım koleksiyonları')}</h2><p>{collectionFiles > 0
+            ? tr(`${data.collections.length.toLocaleString(locale)} koleksiyon kaydı${collectionFileErrors > 0 ? ` · ${collectionFileErrors} dosya okunamadı` : ''}`)
+            : tr('Koleksiyon dosyası dışa aktarımda bulunamadı')}</p></div>
         </div>
-        {collectionFileErrors > 0 && <p className="saved-file-warning" role="status">Bazı koleksiyon dosyaları okunamadı. Hata ayrıntısı için dosya envanterini incele.</p>}
+        {collectionFileErrors > 0 && <p className="saved-file-warning" role="status">{tr('Bazı koleksiyon dosyaları okunamadı. Hata ayrıntısı için dosya envanterini incele.')}</p>}
         {data.collections.length > 0 ? (
           <div className="saved-collection-grid">
             {data.collections.map(collection => (
               <article className="saved-collection" key={collection.id}>
                 <strong>{collection.name}</strong>
-                <small>{formatDate(collection.timestamp)}</small>
+                <small>{formatDate(collection.timestamp, language)}</small>
                 {collection.details.map((field, index) => <SavedFieldRow key={`${field.label}-${index}`} field={field} />)}
               </article>
             ))}
           </div>
         ) : (
-          <p className="empty-state">{collectionFiles === 0
+          <p className="empty-state">{tr(collectionFiles === 0
             ? 'Koleksiyon dosyası yok; bu, Instagram’da hiç koleksiyon olmadığı anlamına gelmez.'
             : data.collectionSources.length === 0
               ? 'Koleksiyon dosyası envanterde var ancak okunamadı. Hata ayrıntısı için envanteri incele.'
-              : 'Bu dışa aktarım koleksiyon kaydı içermiyor.'}
+              : 'Bu dışa aktarım koleksiyon kaydı içermiyor.')}
           </p>
         )}
       </section>
 
       <section className="panel saved-posts-panel" aria-labelledby="saved-posts-title">
         <div className="panel-heading">
-          <div><h2 id="saved-posts-title">Kaydedilen gönderiler</h2><p>{postFiles > 0
-            ? `${totalCount === null ? 'Sayı belirlenemiyor' : totalCount.toLocaleString('tr-TR')} / ${data.savedPosts.length.toLocaleString('tr-TR')} kayıt gösteriliyor${postFileErrors > 0 ? ` · ${postFileErrors} dosya okunamadı` : ''}`
-            : 'Kaydedilen gönderi dosyası dışa aktarımda bulunamadı'}</p></div>
+          <div><h2 id="saved-posts-title">{tr('Kaydedilen gönderiler')}</h2><p>{postFiles > 0
+            ? language === 'en'
+              ? `${totalCount === null ? 'Count unavailable' : totalCount.toLocaleString(locale)} / ${data.savedPosts.length.toLocaleString(locale)} records shown${postFileErrors > 0 ? ` · ${postFileErrors} files unreadable` : ''}`
+              : `${totalCount === null ? 'Sayı belirlenemiyor' : totalCount.toLocaleString(locale)} / ${data.savedPosts.length.toLocaleString(locale)} kayıt gösteriliyor${postFileErrors > 0 ? ` · ${postFileErrors} dosya okunamadı` : ''}`
+            : tr('Kaydedilen gönderi dosyası dışa aktarımda bulunamadı')}</p></div>
         </div>
-        {postFileErrors > 0 && <p className="saved-file-warning" role="status">Bazı kaydedilen gönderi dosyaları okunamadı. Hata ayrıntısı için dosya envanterini incele.</p>}
+        {postFileErrors > 0 && <p className="saved-file-warning" role="status">{tr('Bazı kaydedilen gönderi dosyaları okunamadı. Hata ayrıntısı için dosya envanterini incele.')}</p>}
         <div className="saved-filters">
-          <label className="saved-search">Ara
-            <input value={query} onChange={event => onQuery(event.target.value)} placeholder="Başlık, açıklama, hesap veya URL…" />
+          <label className="saved-search">{tr('Ara')}
+            <input value={query} onChange={event => onQuery(event.target.value)} placeholder={tr('Başlık, açıklama, hesap veya URL…')} />
           </label>
-          <label>Kategori
+          <label>{tr('Kategori')}
             <select value={categoryFilter} onChange={event => onCategoryFilter(event.target.value)}>
-              <option value="__all__">Tüm gönderiler</option>
-              <option value="__uncategorized__">Kategorisiz</option>
+              <option value="__all__">{tr('Tüm gönderiler')}</option>
+              <option value="__uncategorized__">{tr('Kategorisiz')}</option>
               {settings.categories.map(category => <option value={`category:${category}`} key={category}>{category}</option>)}
             </select>
           </label>
-          <label>Başlangıç tarihi<input type="date" value={dateFrom} onChange={event => onDateFrom(event.target.value)} /></label>
-          <label>Bitiş tarihi<input type="date" value={dateTo} onChange={event => onDateTo(event.target.value)} /></label>
-          <label>Sıralama
+          <label>{tr('Başlangıç tarihi')}<input type="date" value={dateFrom} onChange={event => onDateFrom(event.target.value)} /></label>
+          <label>{tr('Bitiş tarihi')}<input type="date" value={dateTo} onChange={event => onDateTo(event.target.value)} /></label>
+          <label>{tr('Sıralama')}
             <select value={sortOrder} onChange={event => onSortOrder(event.target.value as typeof sortOrder)}>
-              <option value="newest">En yeni</option>
-              <option value="oldest">En eski</option>
+              <option value="newest">{tr('En yeni')}</option>
+              <option value="oldest">{tr('En eski')}</option>
             </select>
           </label>
         </div>
@@ -1831,10 +1897,10 @@ function SavedView({
               <article className="saved-post" key={post.id}>
                 <div className="saved-post-heading">
                   <div>
-                    <h3>{post.title ?? post.description ?? post.account ?? 'Kaydedilen gönderi'}</h3>
+                    <h3>{post.title ?? post.description ?? post.account ?? tr('Kaydedilen gönderi')}</h3>
                     {post.account && <p>{post.account}</p>}
                   </div>
-                  <time>{formatDate(post.timestamp)}</time>
+                  <time>{formatDate(post.timestamp, language)}</time>
                 </div>
                 {post.details.map((field, index) => <SavedFieldRow key={`${field.label}-${index}`} field={field} />)}
                 {post.urlText && (
@@ -1847,12 +1913,12 @@ function SavedView({
                 )}
                 {post.media.length > 0 && (
                   <div className="saved-media">
-                    <strong>Medya bilgisi</strong>
+                    <strong>{tr('Medya bilgisi')}</strong>
                     {post.media.map((field, index) => <SavedFieldRow key={`${field.label}-${index}`} field={field} />)}
                   </div>
                 )}
                 <fieldset className="saved-assignment">
-                  <legend>Kullanıcı kategorileri</legend>
+                  <legend>{tr('Kullanıcı kategorileri')}</legend>
                   {settings.categories.length > 0 ? settings.categories.map(category => (
                     <label key={category}>
                       <input
@@ -1862,26 +1928,26 @@ function SavedView({
                       />
                       {category}
                     </label>
-                  )) : <span>Önce bir kategori oluştur.</span>}
+                  )) : <span>{tr('Önce bir kategori oluştur.')}</span>}
                 </fieldset>
-                <small className="saved-source" title={post.sourcePath}>Kaynak: {post.sourcePath}</small>
+                <small className="saved-source" title={post.sourcePath}>{language === 'en' ? 'Source:' : 'Kaynak:'} {post.sourcePath}</small>
               </article>
             ))}
           </div>
         ) : (
-          <p className="empty-state">{postFiles === 0
+          <p className="empty-state">{tr(postFiles === 0
             ? 'Kaydedilen gönderi dosyası yok; bu, hiç gönderi kaydedilmediği anlamına gelmez.'
             : data.savedPostSources.length === 0
               ? 'Kaydedilen gönderi dosyası envanterde var ancak okunamadı. Hata ayrıntısı için envanteri incele.'
               : data.savedPosts.length === 0
                 ? 'Bu dışa aktarımda kaydedilmiş gönderi kaydı yok.'
-                : 'Bu filtrelerle eşleşen gönderi yok.'}</p>
+                : 'Bu filtrelerle eşleşen gönderi yok.')}</p>
         )}
         {pageCount > 1 && <div className="pagination">
-          <span>Sayfa {page + 1} / {pageCount}</span>
+          <span>{tr(`Sayfa ${page + 1} / ${pageCount}`)}</span>
           <div>
-            <button className="button" type="button" disabled={page === 0} onClick={() => onPage(current => current - 1)}>Önceki</button>
-            <button className="button" type="button" disabled={page >= pageCount - 1} onClick={() => onPage(current => current + 1)}>Sonraki</button>
+            <button className="button" type="button" disabled={page === 0} onClick={() => onPage(current => current - 1)}>{tr('Önceki')}</button>
+            <button className="button" type="button" disabled={page >= pageCount - 1} onClick={() => onPage(current => current + 1)}>{tr('Sonraki')}</button>
           </div>
         </div>}
       </section>
@@ -1947,68 +2013,71 @@ function Phase5View({
   onSort: (sort: 'newest' | 'oldest') => void
   onPage: (page: number | ((current: number) => number)) => void
 }) {
+  const language = useLanguage()
+  const locale = getLocale(language)
+  const tr = (value: string) => t(value, language)
   const visibleGroup = groups.find(group => group.key === categoryFilter)
   return (
     <>
       <div className="results-heading">
         <div>
-          <p className="eyebrow">FAZ 5 · MEDYA VE DİĞER HAREKETLER</p>
-          <h1>Medya ve diğer hareketler</h1>
-          <p className="subtitle">Arama, reklam, Threads, alışveriş, istatistik ve medya kayıtları yalnızca seçilen arşivden okunur.</p>
+          <p className="eyebrow">{tr('FAZ 5 · MEDYA VE DİĞER HAREKETLER')}</p>
+          <h1>{tr('Medya ve diğer hareketler')}</h1>
+          <p className="subtitle">{tr('Arama, reklam, Threads, alışveriş, istatistik ve medya kayıtları yalnızca seçilen arşivden okunur.')}</p>
         </div>
       </div>
       <div className="summary-grid">
-        <SummaryCard label="Bulunan kaynak dosya" value={sourceFiles} note="Tanınan Faz 5 JSON grupları" />
+        <SummaryCard label={tr('Bulunan kaynak dosya')} value={sourceFiles} note={tr('Tanınan Faz 5 JSON grupları')} />
         <SummaryCard
-          label="Okunabilen kayıt"
+          label={tr('Okunabilen kayıt')}
           value={readableSources > 0 ? allRecords : null}
-          note={sourceFiles === 0
+          note={tr(sourceFiles === 0
             ? 'Kaynak dosya yok; kayıt sayısı bilinmiyor'
             : readableSources === 0
               ? 'Kaynak dosyalar okunamadı; sayı bilinmiyor'
               : sourceErrors > 0
                 ? 'Eksik sonuç; bazı dosyalar okunamadı'
-                : 'Dışa aktarım anlık görüntüsü'}
+                : 'Dışa aktarım anlık görüntüsü')}
           tone={sourceErrors > 0 ? 'warning' : 'normal'}
         />
-        <SummaryCard label="Medya önizlemesi" value={mediaUrls.size} note="Arşivde bulunan dosyalar" />
-        <SummaryCard label="Okuma hatası" value={sourceErrors} note={`${readableSources} kaynak dosya okundu`} tone={sourceErrors > 0 ? 'warning' : 'normal'} />
+        <SummaryCard label={tr('Medya önizlemesi')} value={mediaUrls.size} note={tr('Arşivde bulunan dosyalar')} />
+        <SummaryCard label={tr('Okuma hatası')} value={sourceErrors} note={tr(`${readableSources} kaynak dosya okundu`)} tone={sourceErrors > 0 ? 'warning' : 'normal'} />
       </div>
-      {sourceFiles === 0 && <div className="notice"><strong>Bu arşivde bulunmuyor:</strong> Faz 5 kaynak JSON dosyaları. Bu, ilgili etkinliklerin hiç olmadığı anlamına gelmez.</div>}
-      {sourceErrors > 0 && <div className="notice"><strong>Eksik sonuç:</strong> {sourceErrors} Faz 5 kaynak dosyası okunamadı. Ayrıntı için dosya envanterini incele.</div>}
-      <section className="panel phase5-filters" aria-label="Faz 5 kayıt filtreleri">
+      {sourceFiles === 0 && <div className="notice"><strong>{tr('Bu arşivde bulunmuyor:')}</strong> {tr('Faz 5 kaynak JSON dosyaları. Bu, ilgili etkinliklerin hiç olmadığı anlamına gelmez.')}</div>}
+      {sourceErrors > 0 && <div className="notice"><strong>{tr('Eksik sonuç:')}</strong> {language === 'en' ? `${sourceErrors} media/activity source files could not be read. Check the file inventory for details.` : `${sourceErrors} Faz 5 kaynak dosyası okunamadı. Ayrıntı için dosya envanterini incele.`}</div>}
+      <section className="panel phase5-filters" aria-label={tr('Faz 5 kayıt filtreleri')}>
         <label>
-          Kayıt grubu
+          {tr('Kayıt grubu')}
           <select value={categoryFilter} onChange={event => onCategory(event.target.value)}>
-            <option value="all">Tüm Faz 5 grupları</option>
-            {groups.map(group => <option value={group.key} key={group.key}>{group.label} · {group.records.toLocaleString('tr-TR')}</option>)}
+            <option value="all">{tr('Tüm Faz 5 grupları')}</option>
+            {groups.map(group => <option value={group.key} key={group.key}>{tr(group.label)} · {group.records.toLocaleString(locale)}</option>)}
           </select>
         </label>
         <label>
-          Ara
-          <input value={query} onChange={event => onQuery(event.target.value)} placeholder="Kayıt ayrıntılarında ara" />
+          {tr('Ara')}
+          <input value={query} onChange={event => onQuery(event.target.value)} placeholder={tr('Kayıt ayrıntılarında ara')} />
         </label>
         <label>
-          Başlangıç tarihi
+          {tr('Başlangıç tarihi')}
           <input type="date" value={dateFrom} onChange={event => onDateFrom(event.target.value)} />
         </label>
         <label>
-          Bitiş tarihi
+          {tr('Bitiş tarihi')}
           <input type="date" value={dateTo} onChange={event => onDateTo(event.target.value)} />
         </label>
         <label>
-          Sıralama
+          {tr('Sıralama')}
           <select value={sortOrder} onChange={event => onSort(event.target.value as 'newest' | 'oldest')}>
-            <option value="newest">En yeni</option>
-            <option value="oldest">En eski</option>
+            <option value="newest">{tr('En yeni')}</option>
+            <option value="oldest">{tr('En eski')}</option>
           </select>
         </label>
       </section>
-      <section className="panel phase5-panel" aria-label="Faz 5 kayıtları">
+      <section className="panel phase5-panel" aria-label={tr('Faz 5 kayıtları')}>
         <div className="panel-heading">
           <div>
-            <h2>{visibleGroup?.label ?? 'Arşiv kayıtları'}</h2>
-            <p>{totalCount.toLocaleString('tr-TR')} eşleşen kayıt · {sourceFiles} dosya · tarih ve kaynak yolu gösterilir</p>
+            <h2>{visibleGroup ? tr(visibleGroup.label) : tr('Arşiv kayıtları')}</h2>
+            <p>{tr(`${totalCount.toLocaleString(locale)} eşleşen kayıt · ${sourceFiles} dosya · tarih ve kaynak yolu gösterilir`)}</p>
           </div>
         </div>
         {records.length > 0 ? (
@@ -2018,8 +2087,8 @@ function Phase5View({
                 <article className="phase5-record" key={record.id}>
                   <header className="phase5-record-heading">
                     <div>
-                      <strong>{record.details.find(detail => /title|başlık/i.test(detail.label))?.value ?? visibleGroup?.label ?? 'Arşiv kaydı'}</strong>
-                      <time dateTime={record.occurredAt === null ? undefined : new Date(record.occurredAt).toISOString()}>{formatDate(record.occurredAt)}</time>
+                      <strong>{record.details.find(detail => /title|başlık/i.test(detail.label))?.value ?? (visibleGroup ? tr(visibleGroup.label) : tr('Arşiv kaydı'))}</strong>
+                      <time dateTime={record.occurredAt === null ? undefined : new Date(record.occurredAt).toISOString()}>{formatDate(record.occurredAt, language)}</time>
                     </div>
                     <small title={record.sourcePath}>{record.sourcePath}</small>
                   </header>
@@ -2027,16 +2096,16 @@ function Phase5View({
                     <dl className="phase5-details">
                       {record.details.map((detail, index) => (
                         <div key={`${detail.label}-${index}`}>
-                          <dt>{detail.label}</dt>
+                          <dt>{tr(detail.label)}</dt>
                           <dd>{detail.href
                             ? <a href={detail.href} target="_blank" rel="noopener noreferrer">{detail.value} ↗</a>
                             : detail.value}</dd>
                         </div>
                       ))}
                     </dl>
-                  ) : <p className="message-empty-content">Bu kayıt için ek ayrıntı arşivde bulunmuyor.</p>}
+                  ) : <p className="message-empty-content">{tr('Bu kayıt için ek ayrıntı arşivde bulunmuyor.')}</p>}
                   {record.mediaPaths.length > 0 && (
-                    <div className="phase5-media-list" aria-label="Arşivdeki medya">
+                    <div className="phase5-media-list" aria-label={tr('Arşivdeki medya')}>
                       {record.mediaPaths.map(path => {
                         const url = mediaUrls.get(path)
                         const mediaName = path.split('/').pop() || path
@@ -2046,7 +2115,7 @@ function Phase5View({
                               ? <video src={url} controls preload="metadata" playsInline aria-label={mediaName} />
                               : url
                                 ? <img src={url} alt={mediaName} loading="lazy" decoding="async" />
-                                : <p className="message-attachment-missing">Medya dosyası arşivde bulunamadı veya okunamadı.</p>}
+                                : <p className="message-attachment-missing">{tr('Medya dosyası arşivde bulunamadı veya okunamadı.')}</p>}
                             <figcaption title={path}>{mediaName}</figcaption>
                           </figure>
                         )
@@ -2057,14 +2126,14 @@ function Phase5View({
               ))}
             </div>
             {pageCount > 1 && <div className="pagination">
-              <span>Sayfa {page + 1} / {pageCount}</span>
+              <span>{tr(`Sayfa ${page + 1} / ${pageCount}`)}</span>
               <div>
-                <button className="button" type="button" disabled={page === 0} onClick={() => onPage(current => typeof current === 'number' ? current - 1 : 0)}>Önceki</button>
-                <button className="button" type="button" disabled={page >= pageCount - 1} onClick={() => onPage(current => typeof current === 'number' ? current + 1 : 1)}>Sonraki</button>
+                <button className="button" type="button" disabled={page === 0} onClick={() => onPage(current => typeof current === 'number' ? current - 1 : 0)}>{tr('Önceki')}</button>
+                <button className="button" type="button" disabled={page >= pageCount - 1} onClick={() => onPage(current => typeof current === 'number' ? current + 1 : 1)}>{tr('Sonraki')}</button>
               </div>
             </div>}
           </>
-        ) : <p className="empty-state">{emptyMessage}</p>}
+        ) : <p className="empty-state">{tr(emptyMessage)}</p>}
       </section>
     </>
   )
@@ -2117,35 +2186,48 @@ function Phase6View({
   onSort: (sort: 'newest' | 'oldest') => void
   onPage: (page: number | ((current: number) => number)) => void
 }) {
+  const language = useLanguage()
+  const locale = getLocale(language)
+  const tr = (value: string) => t(value, language)
   const visibleGroup = groups.find(group => group.key === categoryFilter)
   return (
     <>
       <div className="results-heading">
         <div>
-          <p className="eyebrow">FAZ 6 · KİŞİSEL BİLGİLER VE GÜVENLİK</p>
-          <h1>Kişisel bilgiler ve güvenlik</h1>
-          <p className="subtitle">Kişisel, profil, kişi, cihaz, konum ve oturum kayıtları yalnızca seçilen arşivden okunur.</p>
+          <p className="eyebrow">{tr('FAZ 6 · KİŞİSEL BİLGİLER VE GÜVENLİK')}</p>
+          <h1>{tr('Kişisel bilgiler ve güvenlik')}</h1>
+          <p className="subtitle">{tr('Kişisel, profil, kişi, cihaz, konum ve oturum kayıtları yalnızca seçilen arşivden okunur.')}</p>
         </div>
       </div>
       <div className="notice phase6-warning" role="note">
-        <strong>Hassas bilgiler:</strong> Bu bölüm e-posta, telefon, kişiler, konum, IP adresi, cihaz ve giriş güvenliği verileri içerebilir.
-        Kategoriler başlangıçta gizlidir. İçeriği yalnızca incelemek istediğin kategoride <strong>Görüntüle</strong>'yi seçerek aç.
-        Gösterim tercihi bu oturumda kalır ve yeni arşiv açıldığında sıfırlanır.
+        {language === 'en' ? (
+          <>
+            <strong>Sensitive information:</strong> This section may include email, phone, contacts, location, IP address, device, and login security data.
+            Categories are hidden by default. Select <strong>Show</strong> on any category you want to inspect.
+            Visibility preferences stay in this session only and reset when a new archive is opened.
+          </>
+        ) : (
+          <>
+            <strong>Hassas bilgiler:</strong> Bu bölüm e-posta, telefon, kişiler, konum, IP adresi, cihaz ve giriş güvenliği verileri içerebilir.
+            Kategoriler başlangıçta gizlidir. İçeriği yalnızca incelemek istediğin kategoride <strong>Görüntüle</strong>'yi seçerek aç.
+            Gösterim tercihi bu oturumda kalır ve yeni arşiv açıldığında sıfırlanır.
+          </>
+        )}
       </div>
       <div className="summary-grid">
-        <SummaryCard label="Bulunan kaynak dosya" value={sourceFiles} note="Tanınan kişisel bilgi ve güvenlik dosyaları" />
-        <SummaryCard label="Görüntülenen kategori" value={visibleGroups.size} note="Yalnız bu oturumda açık olanlar" />
-        <SummaryCard label="Eşleşen görünür kayıt" value={totalCount} note="Gizli kategoriler sonuçlara dahil edilmez" />
-        <SummaryCard label="Okuma hatası" value={sourceErrors} note={`${readableSources} kaynak dosya okundu`} tone={sourceErrors > 0 ? 'warning' : 'normal'} />
+        <SummaryCard label={tr('Bulunan kaynak dosya')} value={sourceFiles} note={tr('Tanınan kişisel bilgi ve güvenlik dosyaları')} />
+        <SummaryCard label={tr('Görüntülenen kategori')} value={visibleGroups.size} note={tr('Yalnız bu oturumda açık olanlar')} />
+        <SummaryCard label={tr('Eşleşen görünür kayıt')} value={totalCount} note={tr('Gizli kategoriler sonuçlara dahil edilmez')} />
+        <SummaryCard label={tr('Okuma hatası')} value={sourceErrors} note={tr(`${readableSources} kaynak dosya okundu`)} tone={sourceErrors > 0 ? 'warning' : 'normal'} />
       </div>
-      {sourceFiles === 0 && <div className="notice"><strong>Bu arşivde bulunmuyor:</strong> Tanınan kişisel bilgi ve güvenlik JSON dosyaları. Bu, ilgili bilgilerin hesapta hiç olmadığı anlamına gelmez.</div>}
-      {sourceErrors > 0 && <div className="notice"><strong>Eksik sonuç:</strong> {sourceErrors} kaynak dosyası okunamadı. Ayrıntı için dosya envanterini incele.</div>}
+      {sourceFiles === 0 && <div className="notice"><strong>{tr('Bu arşivde bulunmuyor:')}</strong> {tr('Tanınan kişisel bilgi ve güvenlik JSON dosyaları. Bu, ilgili bilgilerin hesapta hiç olmadığı anlamına gelmez.')}</div>}
+      {sourceErrors > 0 && <div className="notice"><strong>{tr('Eksik sonuç:')}</strong> {language === 'en' ? `${sourceErrors} source files could not be read. Check the file inventory for details.` : `${sourceErrors} kaynak dosyası okunamadı. Ayrıntı için dosya envanterini incele.`}</div>}
       {groups.length > 0 && (
         <section className="panel phase6-categories" aria-labelledby="phase6-category-title">
           <div className="panel-heading">
             <div>
-              <h2 id="phase6-category-title">Kategori görünürlüğü</h2>
-              <p>Her kategori ayrı açılır; gizli kayıtlar aramada ve sonuçlarda yer almaz.</p>
+              <h2 id="phase6-category-title">{tr('Kategori görünürlüğü')}</h2>
+              <p>{tr('Her kategori ayrı açılır; gizli kayıtlar aramada ve sonuçlarda yer almaz.')}</p>
             </div>
           </div>
           <div className="phase6-category-list">
@@ -2154,54 +2236,56 @@ function Phase6View({
               return (
                 <div className="phase6-category" key={group.key}>
                   <div>
-                    <strong>{group.label}</strong>
-                    <small>{group.files} kaynak dosya · {isVisible ? `${group.records.toLocaleString('tr-TR')} kayıt görüntülenebilir` : 'kayıtlar gizli'}{group.errors > 0 ? ` · ${group.errors} dosya okunamadı` : ''}</small>
+                    <strong>{tr(group.label)}</strong>
+                    <small>{language === 'en'
+                      ? `${group.files} source files · ${isVisible ? `${group.records.toLocaleString(locale)} records visible` : 'records hidden'}${group.errors > 0 ? ` · ${group.errors} unreadable` : ''}`
+                      : `${group.files} kaynak dosya · ${isVisible ? `${group.records.toLocaleString(locale)} kayıt görüntülenebilir` : 'kayıtlar gizli'}${group.errors > 0 ? ` · ${group.errors} dosya okunamadı` : ''}`}</small>
                   </div>
                   <button
                     className={isVisible ? 'button' : 'button primary'}
                     type="button"
                     aria-pressed={isVisible}
                     onClick={() => onToggleGroup(group.key)}
-                  >{isVisible ? 'Gizle' : 'Görüntüle'}</button>
+                  >{tr(isVisible ? 'Gizle' : 'Görüntüle')}</button>
                 </div>
               )
             })}
           </div>
         </section>
       )}
-      <section className="panel phase6-filters" aria-label="Kişisel bilgi ve güvenlik filtreleri">
+      <section className="panel phase6-filters" aria-label={tr('Kişisel bilgi ve güvenlik filtreleri')}>
         <label>
-          Kayıt grubu
+          {tr('Kayıt grubu')}
           <select value={categoryFilter} onChange={event => onCategory(event.target.value)}>
-            <option value="all">Tüm kategoriler</option>
-            {groups.map(group => <option value={group.key} key={group.key}>{group.label}</option>)}
+            <option value="all">{tr('Tüm kategoriler')}</option>
+            {groups.map(group => <option value={group.key} key={group.key}>{tr(group.label)}</option>)}
           </select>
         </label>
         <label>
-          Ara
-          <input value={query} onChange={event => onQuery(event.target.value)} placeholder="Yalnız görüntülenen kayıtlarda ara" />
+          {tr('Ara')}
+          <input value={query} onChange={event => onQuery(event.target.value)} placeholder={tr('Yalnız görüntülenen kayıtlarda ara')} />
         </label>
         <label>
-          Başlangıç tarihi
+          {tr('Başlangıç tarihi')}
           <input type="date" value={dateFrom} onChange={event => onDateFrom(event.target.value)} />
         </label>
         <label>
-          Bitiş tarihi
+          {tr('Bitiş tarihi')}
           <input type="date" value={dateTo} onChange={event => onDateTo(event.target.value)} />
         </label>
         <label>
-          Sıralama
+          {tr('Sıralama')}
           <select value={sortOrder} onChange={event => onSort(event.target.value as 'newest' | 'oldest')}>
-            <option value="newest">En yeni</option>
-            <option value="oldest">En eski</option>
+            <option value="newest">{tr('En yeni')}</option>
+            <option value="oldest">{tr('En eski')}</option>
           </select>
         </label>
       </section>
-      <section className="panel phase6-panel" aria-label="Görüntülenen kişisel bilgi ve güvenlik kayıtları">
+      <section className="panel phase6-panel" aria-label={tr('Görüntülenen kişisel bilgi ve güvenlik kayıtları')}>
         <div className="panel-heading">
           <div>
-            <h2>{visibleGroup?.label ?? 'Görüntülenen arşiv kayıtları'}</h2>
-            <p>{totalCount.toLocaleString('tr-TR')} görünür eşleşme · tarih ve kaynak yolu gösterilir</p>
+            <h2>{visibleGroup ? tr(visibleGroup.label) : tr('Görüntülenen arşiv kayıtları')}</h2>
+            <p>{tr(`${totalCount.toLocaleString(locale)} görünür eşleşme · tarih ve kaynak yolu gösterilir`)}</p>
           </div>
         </div>
         {records.length > 0 ? (
@@ -2211,8 +2295,8 @@ function Phase6View({
                 <article className="phase5-record" key={record.id}>
                   <header className="phase5-record-heading">
                     <div>
-                      <strong>{record.details.find(detail => detail.label === 'Kayıt')?.value ?? visibleGroup?.label ?? 'Arşiv kaydı'}</strong>
-                      <time dateTime={record.occurredAt === null ? undefined : new Date(record.occurredAt).toISOString()}>{formatDate(record.occurredAt)}</time>
+                      <strong>{record.details.find(detail => detail.label === 'Kayıt')?.value ?? (visibleGroup ? tr(visibleGroup.label) : tr('Arşiv kaydı'))}</strong>
+                      <time dateTime={record.occurredAt === null ? undefined : new Date(record.occurredAt).toISOString()}>{formatDate(record.occurredAt, language)}</time>
                     </div>
                     <small title={record.sourcePath}>{record.sourcePath}</small>
                   </header>
@@ -2220,26 +2304,26 @@ function Phase6View({
                     <dl className="phase5-details">
                       {record.details.map((detail, index) => (
                         <div key={`${detail.label}-${index}`}>
-                          <dt>{detail.label}</dt>
+                          <dt>{tr(detail.label)}</dt>
                           <dd>{detail.href
                             ? <a href={detail.href} target="_blank" rel="noopener noreferrer">{detail.value} ↗</a>
                             : detail.value}</dd>
                         </div>
                       ))}
                     </dl>
-                  ) : <p className="message-empty-content">Bu kayıt için ek ayrıntı arşivde bulunmuyor.</p>}
+                  ) : <p className="message-empty-content">{tr('Bu kayıt için ek ayrıntı arşivde bulunmuyor.')}</p>}
                 </article>
               ))}
             </div>
             {pageCount > 1 && <div className="pagination">
-              <span>Sayfa {page + 1} / {pageCount}</span>
+              <span>{tr(`Sayfa ${page + 1} / ${pageCount}`)}</span>
               <div>
-                <button className="button" type="button" disabled={page === 0} onClick={() => onPage(current => typeof current === 'number' ? current - 1 : 0)}>Önceki</button>
-                <button className="button" type="button" disabled={page >= pageCount - 1} onClick={() => onPage(current => typeof current === 'number' ? current + 1 : 1)}>Sonraki</button>
+                <button className="button" type="button" disabled={page === 0} onClick={() => onPage(current => typeof current === 'number' ? current - 1 : 0)}>{tr('Önceki')}</button>
+                <button className="button" type="button" disabled={page >= pageCount - 1} onClick={() => onPage(current => typeof current === 'number' ? current + 1 : 1)}>{tr('Sonraki')}</button>
               </div>
             </div>}
           </>
-        ) : <p className="empty-state">{emptyMessage}</p>}
+        ) : <p className="empty-state">{tr(emptyMessage)}</p>}
       </section>
     </>
   )
@@ -2298,44 +2382,49 @@ function MessageView({
   onThreadPage: (value: number | ((current: number) => number)) => void
   onMessagePage: (value: number | ((current: number) => number)) => void
 }) {
+  const language = useLanguage()
+  const locale = getLocale(language)
+  const tr = (value: string) => t(value, language)
   return (
     <>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">MESAJ ARŞİVİ</p>
-          <h1>Mesajlar</h1>
-          <p className="subtitle">{subtitle}</p>
+          <p className="eyebrow">{tr('MESAJ ARŞİVİ')}</p>
+          <h1>{tr('Mesajlar')}</h1>
+          <p className="subtitle">{tr(subtitle)}</p>
         </div>
       </div>
       {sourceErrors > 0 && (
         <div className="notice">
-          {sourceErrors} mesaj dosyası okunamadı. Görünen konuşma ve mesajlar eksik olabilir; ayrıntılar dosya envanterinde.
+          {language === 'en'
+            ? `${sourceErrors} message files could not be read. Displayed conversations and messages may be incomplete; see file inventory for details.`
+            : `${sourceErrors} mesaj dosyası okunamadı. Görünen konuşma ve mesajlar eksik olabilir; ayrıntılar dosya envanterinde.`}
         </div>
       )}
-      {sourceFiles === 0 && <div className="notice">{emptyMessage}</div>}
-      {sourceFiles > 0 && readableSources === 0 && <div className="notice error-notice">{emptyMessage}</div>}
-      <section className="panel message-filters" aria-label="Mesaj arama ve filtreleri">
-        <label className="message-search">Konuşma, kişi veya mesaj ara
+      {sourceFiles === 0 && <div className="notice">{tr(emptyMessage)}</div>}
+      {sourceFiles > 0 && readableSources === 0 && <div className="notice error-notice">{tr(emptyMessage)}</div>}
+      <section className="panel message-filters" aria-label={tr('Mesaj arama ve filtreleri')}>
+        <label className="message-search">{tr('Konuşma, kişi veya mesaj ara')}
           <input
             type="search"
             value={query}
             onChange={event => onQuery(event.target.value)}
-            placeholder="İsim veya mesaj metni…"
+            placeholder={tr('İsim veya mesaj metni…')}
           />
         </label>
-        <label>Klasör
+        <label>{tr('Klasör')}
           <select value={categoryFilter} onChange={event => onCategory(event.target.value as MessageCategoryFilter)}>
-            <option value="all">Tüm mesajlar</option>
-            <option value="inbox">Gelen kutusu</option>
-            <option value="requests">Mesaj istekleri</option>
-            <option value="broadcast">Yayınlar</option>
-            <option value="scheduled">Zamanlanmış bildirimler</option>
+            <option value="all">{tr('Tüm mesajlar')}</option>
+            <option value="inbox">{tr('Gelen kutusu')}</option>
+            <option value="requests">{tr('Mesaj istekleri')}</option>
+            <option value="broadcast">{tr('Yayınlar')}</option>
+            <option value="scheduled">{tr('Zamanlanmış bildirimler')}</option>
           </select>
         </label>
-        <label>Tarih sıralaması
+        <label>{tr('Tarih sıralaması')}
           <select value={sortOrder} onChange={event => onSort(event.target.value as 'newest' | 'oldest')}>
-            <option value="newest">En yeni</option>
-            <option value="oldest">En eski</option>
+            <option value="newest">{tr('En yeni')}</option>
+            <option value="oldest">{tr('En eski')}</option>
           </select>
         </label>
       </section>
@@ -2344,14 +2433,14 @@ function MessageView({
         <section className="panel message-conversations" aria-labelledby="conversation-title">
           <div className="panel-heading">
             <div>
-              <h2 id="conversation-title">Konuşmalar</h2>
-              <p>{totalThreads.toLocaleString('tr-TR')} eşleşen konuşma</p>
+              <h2 id="conversation-title">{tr('Konuşmalar')}</h2>
+              <p>{tr(`${totalThreads.toLocaleString(locale)} eşleşen konuşma`)}</p>
             </div>
           </div>
           {threads.length > 0 ? (
             <div className="conversation-list">
               {threads.map(thread => {
-                const title = thread.title || thread.participants.join(', ') || 'İsimsiz konuşma'
+                const title = thread.title || thread.participants.join(', ') || tr('İsimsiz konuşma')
                 return (
                   <button
                     className={`conversation-row${selectedThread?.id === thread.id ? ' selected' : ''}`}
@@ -2361,49 +2450,49 @@ function MessageView({
                     onClick={() => onSelectThread(thread)}
                   >
                     <strong>{title}</strong>
-                    <span>{thread.participants.join(', ') || 'Katılımcı bilgisi yok'}</span>
-                    <small>{thread.isPending ? 'Bekleyen istek · ' : ''}{thread.messages.length.toLocaleString('tr-TR')} mesaj · {formatDate(thread.lastMessageAt)}</small>
+                    <span>{thread.participants.join(', ') || tr('Katılımcı bilgisi yok')}</span>
+                    <small>{thread.isPending ? tr('Bekleyen istek · ') : ''}{thread.messages.length.toLocaleString(locale)} {language === 'en' ? 'messages' : 'mesaj'} · {formatDate(thread.lastMessageAt, language)}</small>
                   </button>
                 )
               })}
             </div>
           ) : (
-            <p className="empty-state">{readableMessageCount === 0 ? emptyMessage : 'Bu aramayla eşleşen konuşma yok.'}</p>
+            <p className="empty-state">{readableMessageCount === 0 ? tr(emptyMessage) : tr('Bu aramayla eşleşen konuşma yok.')}</p>
           )}
           {threadPageCount > 1 && <div className="pagination">
-            <span>Sayfa {threadPage + 1} / {threadPageCount}</span>
+            <span>{tr(`Sayfa ${threadPage + 1} / ${threadPageCount}`)}</span>
             <div>
-              <button className="button" type="button" disabled={threadPage === 0} onClick={() => onThreadPage(current => current - 1)}>Önceki</button>
-              <button className="button" type="button" disabled={threadPage >= threadPageCount - 1} onClick={() => onThreadPage(current => current + 1)}>Sonraki</button>
+              <button className="button" type="button" disabled={threadPage === 0} onClick={() => onThreadPage(current => current - 1)}>{tr('Önceki')}</button>
+              <button className="button" type="button" disabled={threadPage >= threadPageCount - 1} onClick={() => onThreadPage(current => current + 1)}>{tr('Sonraki')}</button>
             </div>
           </div>}
         </section>
 
-        <section className="panel message-thread" aria-label="Seçili konuşma">
+        <section className="panel message-thread" aria-label={tr('Seçili konuşma')}>
           {selectedThread ? (
             <>
               <div className="panel-heading message-thread-heading">
                 <div>
-                  <h2>{selectedThread.title || selectedThread.participants.join(', ') || 'İsimsiz konuşma'}</h2>
-                  <p>{selectedThread.participants.join(', ') || 'Katılımcı bilgisi yok'} · {selectedThread.sourcePaths.length} kaynak dosya</p>
+                  <h2>{selectedThread.title || selectedThread.participants.join(', ') || tr('İsimsiz konuşma')}</h2>
+                  <p>{selectedThread.participants.join(', ') || tr('Katılımcı bilgisi yok')} · {tr(`${selectedThread.sourcePaths.length} kaynak dosya`)}</p>
                 </div>
-                <span className="message-category-tag">{messageCategoryLabels[selectedThread.category]}</span>
+                <span className="message-category-tag">{tr(messageCategoryLabels[selectedThread.category])}</span>
               </div>
               <div className="message-list">
                 {messages.length > 0 ? messages.map(message => (
                   <MessageRow key={message.id} message={message} attachmentUrls={attachmentUrls} />
-                )) : <p className="empty-state">Bu konuşmada gösterilecek mesaj yok.</p>}
+                )) : <p className="empty-state">{tr('Bu konuşmada gösterilecek mesaj yok.')}</p>}
               </div>
               {messagePageCount > 1 && <div className="pagination">
-                <span>{totalMessages.toLocaleString('tr-TR')} mesaj · Sayfa {messagePage + 1} / {messagePageCount}</span>
+                <span>{tr(`${totalMessages.toLocaleString(locale)} mesaj · Sayfa ${messagePage + 1} / ${messagePageCount}`)}</span>
                 <div>
-                  <button className="button" type="button" disabled={messagePage === 0} onClick={() => onMessagePage(current => current - 1)}>Önceki</button>
-                  <button className="button" type="button" disabled={messagePage >= messagePageCount - 1} onClick={() => onMessagePage(current => current + 1)}>Sonraki</button>
+                  <button className="button" type="button" disabled={messagePage === 0} onClick={() => onMessagePage(current => current - 1)}>{tr('Önceki')}</button>
+                  <button className="button" type="button" disabled={messagePage >= messagePageCount - 1} onClick={() => onMessagePage(current => current + 1)}>{tr('Sonraki')}</button>
                 </div>
               </div>}
             </>
           ) : (
-            <p className="empty-state">{emptyMessage}</p>
+            <p className="empty-state">{tr(emptyMessage)}</p>
           )}
         </section>
       </div>
@@ -2422,14 +2511,16 @@ function MessageRow({ message, attachmentUrls }: {
   message: DirectMessage
   attachmentUrls: Map<string, string>
 }) {
+  const language = useLanguage()
+  const tr = (value: string) => t(value, language)
   const hasContent = Boolean(message.content?.trim())
   const hasDetails = hasContent || message.attachments.length > 0 || message.sharedContent
   return (
     <article className="message-row">
       <div className="message-meta">
-        <strong>{message.sender ?? 'Gönderen bilgisi yok'}</strong>
+        <strong>{message.sender ?? tr('Gönderen bilgisi yok')}</strong>
         <time dateTime={message.timestamp === null ? undefined : new Date(message.timestamp).toISOString()}>
-          {formatDate(message.timestamp)}
+          {formatDate(message.timestamp, language)}
         </time>
       </div>
       {hasContent && <p className="message-text">{message.content}</p>}
@@ -2437,7 +2528,7 @@ function MessageRow({ message, attachmentUrls }: {
         <div className="message-shared">
           <span>{message.sharedContent.text}</span>
           {message.sharedContent.href && (
-            <a href={message.sharedContent.href} target="_blank" rel="noopener noreferrer">Paylaşılan bağlantıyı aç ↗</a>
+            <a href={message.sharedContent.href} target="_blank" rel="noopener noreferrer">{tr('Paylaşılan bağlantıyı aç ↗')}</a>
           )}
         </div>
       )}
@@ -2452,7 +2543,7 @@ function MessageRow({ message, attachmentUrls }: {
           ))}
         </div>
       )}
-      {!hasDetails && <p className="message-empty-content">Bu mesajda metin veya ek bulunmuyor.</p>}
+      {!hasDetails && <p className="message-empty-content">{tr('Bu mesajda metin veya ek bulunmuyor.')}</p>}
     </article>
   )
 }
@@ -2461,24 +2552,26 @@ function MessageAttachmentView({ attachment, url }: {
   attachment: { id: string; kind: MessageAttachmentKind; name: string | null }
   url: string | undefined
 }) {
+  const language = useLanguage()
+  const tr = (value: string) => t(value, language)
   if (!url) {
-    return <p className="message-attachment-missing">{attachment.name ?? 'Ek dosyası'} · Ek dosyası arşivde bulunamadı.</p>
+    return <p className="message-attachment-missing">{attachment.name ?? tr('Ek dosyası')} · {language === 'en' ? 'Attachment file not found in archive.' : 'Ek dosyası arşivde bulunamadı.'}</p>
   }
   if (attachment.kind === 'photo') {
     return <figure className="message-attachment">
-      <img src={url} alt={attachment.name ?? 'Mesaj eki'} loading="lazy" decoding="async" />
+      <img src={url} alt={attachment.name ?? tr('Mesaj eki')} loading="lazy" decoding="async" />
       {attachment.name && <figcaption>{attachment.name}</figcaption>}
     </figure>
   }
   if (attachment.kind === 'video') {
     return <figure className="message-attachment">
-      <video src={url} controls preload="metadata" playsInline aria-label={attachment.name ?? 'Mesaj videosu'} />
+      <video src={url} controls preload="metadata" playsInline aria-label={attachment.name ?? tr('Mesaj videosu')} />
       {attachment.name && <figcaption>{attachment.name}</figcaption>}
     </figure>
   }
   return <div className="message-audio">
-    <span>{attachment.name ?? 'Sesli mesaj'}</span>
-    <audio src={url} controls preload="metadata" aria-label={attachment.name ?? 'Sesli mesaj'} />
+    <span>{attachment.name ?? tr('Sesli mesaj')}</span>
+    <audio src={url} controls preload="metadata" aria-label={attachment.name ?? tr('Sesli mesaj')} />
   </div>
 }
 
@@ -2505,76 +2598,81 @@ function ActivityView({ title, subtitle, activities, totalCount, page, pageCount
   people: FollowPerson[]
   emptyMessage: string
 }) {
+  const language = useLanguage()
+  const locale = getLocale(language)
+  const tr = (value: string) => t(value, language)
   return (
     <>
       <div className="page-heading">
-        <div><p className="eyebrow">KRONOLOJİK KAYITLAR</p><h1>{title}</h1><p className="subtitle">{subtitle}</p></div>
+        <div><p className="eyebrow">{tr('KRONOLOJİK KAYITLAR')}</p><h1>{tr(title)}</h1><p className="subtitle">{tr(subtitle)}</p></div>
     </div>
     <section className="panel" aria-labelledby="activity-filter-title">
       <div className="panel-heading">
-        <div><h2 id="activity-filter-title">Ara ve filtrele</h2><p>Etkinlik türü, tarih aralığı ve kaynak dosyaya göre daralt.</p></div>
+        <div><h2 id="activity-filter-title">{tr('Ara ve filtrele')}</h2><p>{tr('Etkinlik türü, tarih aralığı ve kaynak dosyaya göre daralt.')}</p></div>
       </div>
       <div className="activity-filters">
-        <label className="filter-wide">Arama
-          <input value={query} onChange={event => { onQuery(event.target.value); onPage(0) }} placeholder="Hesap, yorum, arama sorgusu…" />
+        <label className="filter-wide">{tr('Arama')}
+          <input value={query} onChange={event => { onQuery(event.target.value); onPage(0) }} placeholder={tr('Hesap, yorum, arama sorgusu…')} />
         </label>
         {showCategoryFilter && (
-          <label>Kategori
+          <label>{tr('Kategori')}
             <select value={categoryFilter} onChange={event => { onCategory(event.target.value); onPage(0) }}>
-              <option value="all">Tüm kategoriler</option>
-              {categoryOptions.filter(category => category.fileCount > 0).map(category => <option key={category.key} value={category.key}>{category.label}</option>)}
+              <option value="all">{tr('Tüm kategoriler')}</option>
+              {categoryOptions.filter(category => category.fileCount > 0).map(category => <option key={category.key} value={category.key}>{tr(category.label)}</option>)}
             </select>
           </label>
         )}
-        <label>Başlangıç tarihi<input type="date" value={dateFrom} onChange={event => { onDateFrom(event.target.value); onPage(0) }} /></label>
-        <label>Bitiş tarihi<input type="date" value={dateTo} onChange={event => { onDateTo(event.target.value); onPage(0) }} /></label>
-        <label>Sıralama
+        <label>{tr('Başlangıç tarihi')}<input type="date" value={dateFrom} onChange={event => { onDateFrom(event.target.value); onPage(0) }} /></label>
+        <label>{tr('Bitiş tarihi')}<input type="date" value={dateTo} onChange={event => { onDateTo(event.target.value); onPage(0) }} /></label>
+        <label>{tr('Sıralama')}
           <select value={sortOrder} onChange={event => onSort(event.target.value as typeof sortOrder)}>
-            <option value="newest">En yeni</option>
-            <option value="oldest">En eski</option>
+            <option value="newest">{tr('En yeni')}</option>
+            <option value="oldest">{tr('En eski')}</option>
           </select>
         </label>
       </div>
     </section>
     {people.length > 0 && (
       <section className="panel search-people" aria-labelledby="people-search-title">
-        <div className="panel-heading"><div><h2 id="people-search-title">Eşleşen profiller</h2><p>Takip listelerinde bulunan hesaplar</p></div></div>
+        <div className="panel-heading"><div><h2 id="people-search-title">{tr('Eşleşen profiller')}</h2><p>{tr('Takip listelerinde bulunan hesaplar')}</p></div></div>
         {people.map(person => <PersonRow key={person.username} person={person} />)}
       </section>
     )}
-    <section className="panel activity-panel" aria-label={`${title} sonuçları`}>
-      <div className="panel-heading"><div><h2>{totalCount === null ? 'Sayı belirlenemiyor' : `${totalCount.toLocaleString('tr-TR')} etkinlik`}</h2><p>Her kayıtta tarih, tür ve kaynak dosya gösterilir.</p></div></div>
+    <section className="panel activity-panel" aria-label={tr(`${tr(title)} sonuçları`)}>
+      <div className="panel-heading"><div><h2>{totalCount === null ? tr('Sayı belirlenemiyor') : tr(`${totalCount.toLocaleString(locale)} etkinlik`)}</h2><p>{tr('Her kayıtta tarih, tür ve kaynak dosya gösterilir.')}</p></div></div>
       {activities.length > 0 ? (
         <>
           <ActivityList activities={activities} />
           {pageCount > 1 && <div className="pagination">
-            <span>Sayfa {page + 1} / {pageCount}</span>
+            <span>{tr(`Sayfa ${page + 1} / ${pageCount}`)}</span>
             <div>
-              <button className="button" type="button" disabled={page === 0} onClick={() => onPage(current => typeof current === 'number' ? current - 1 : 0)}>Önceki</button>
-              <button className="button" type="button" disabled={page >= pageCount - 1} onClick={() => onPage(current => typeof current === 'number' ? current + 1 : 1)}>Sonraki</button>
+              <button className="button" type="button" disabled={page === 0} onClick={() => onPage(current => typeof current === 'number' ? current - 1 : 0)}>{tr('Önceki')}</button>
+              <button className="button" type="button" disabled={page >= pageCount - 1} onClick={() => onPage(current => typeof current === 'number' ? current + 1 : 1)}>{tr('Sonraki')}</button>
             </div>
           </div>}
         </>
-      ) : <p className="empty-state">{emptyMessage}</p>}
+      ) : <p className="empty-state">{tr(emptyMessage)}</p>}
     </section>
   </>
   )
 }
 
 function ActivityList({ activities }: { activities: ActivityRecord[] }) {
+  const language = useLanguage()
+  const tr = (value: string) => t(value, language)
   return (
     <div className="timeline">
       {activities.map(activity => (
         <article className="event" key={activity.id}>
-          <time className="event-date" dateTime={activity.occurredAt === null ? undefined : new Date(activity.occurredAt).toISOString()}>{formatDate(activity.occurredAt)}</time>
+          <time className="event-date" dateTime={activity.occurredAt === null ? undefined : new Date(activity.occurredAt).toISOString()}>{formatDate(activity.occurredAt, language)}</time>
           <span className="event-mark" aria-hidden="true">◷</span>
           <div className="event-copy">
-            <strong>{activity.action}</strong>
+            <strong>{tr(activity.action)}</strong>
             <span>{activity.summary}</span>
-            {activity.href && <a href={activity.href} target="_blank" rel="noopener noreferrer">İlgili bağlantıyı aç ↗</a>}
-            <small>{activity.interactionType
+            {activity.href && <a href={activity.href} target="_blank" rel="noopener noreferrer">{tr('İlgili bağlantıyı aç ↗')}</a>}
+            <small>{tr(activity.interactionType
               ? interactionTypeLabels[activity.interactionType] ?? 'Etkileşim'
-              : categoryLabels[activity.category] ?? 'Diğer dosyalar'}</small>
+              : categoryLabels[activity.category] ?? 'Diğer dosyalar')}</small>
           </div>
           <span className="event-source" title={activity.sourcePath}>{activity.sourcePath}</span>
         </article>
@@ -2594,68 +2692,73 @@ function InventoryView({ scanResult, entries, visibleCount, filter, page, pageCo
   onPage: (page: number | ((current: number) => number)) => void
   onChooseArchive: () => void
 }) {
+  const language = useLanguage()
+  const locale = getLocale(language)
+  const tr = (value: string) => t(value, language)
   return (
     <>
       <div className="results-heading">
         <div>
-          <p className="eyebrow">ENVANTER VE OKUNMA DURUMU</p>
-          <h1>Dosya envanteri</h1>
-          <p className="subtitle">{scanResult.source === 'zip' ? 'ZIP dosyası' : 'Çıkarılmış klasör'} · {formatBytes(scanResult.archiveBytes)} seçildi</p>
+          <p className="eyebrow">{tr('ENVANTER VE OKUNMA DURUMU')}</p>
+          <h1>{tr('Dosya envanteri')}</h1>
+          <p className="subtitle">{tr(`${tr(scanResult.source === 'zip' ? 'ZIP dosyası' : 'Çıkarılmış klasör')} · ${formatBytes(scanResult.archiveBytes)} seçildi`)}</p>
         </div>
-        <button className="button" type="button" onClick={onChooseArchive}>Başka arşiv seç</button>
+        <button className="button" type="button" onClick={onChooseArchive}>{tr('Başka arşiv seç')}</button>
       </div>
       <div className="summary-grid">
-        <SummaryCard label="Toplam dosya" value={scanResult.totalFiles} note="Envantere alındı" />
-        <SummaryCard label="JSON dosyası" value={scanResult.jsonFiles} note={`${scanResult.parsedJsonFiles} başarıyla okundu`} />
-        <SummaryCard label="Okuma hatası" value={scanResult.parseErrors} note="JSON veya ZIP girdisi" tone={scanResult.parseErrors > 0 ? 'warning' : 'normal'} />
-        <SummaryCard label="Desteklenmeyen" value={scanResult.unsupportedFiles + scanResult.unsafePaths} note={`${scanResult.unsupportedFiles} dosya türü · ${scanResult.unsafePaths} güvensiz yol`} tone={scanResult.unsupportedFiles + scanResult.unsafePaths > 0 ? 'muted' : 'normal'} />
+        <SummaryCard label={tr('Toplam dosya')} value={scanResult.totalFiles} note={tr('Envantere alındı')} />
+        <SummaryCard label={tr('JSON dosyası')} value={scanResult.jsonFiles} note={tr(`${scanResult.parsedJsonFiles} başarıyla okundu`)} />
+        <SummaryCard label={tr('Okuma hatası')} value={scanResult.parseErrors} note={tr('JSON veya ZIP girdisi')} tone={scanResult.parseErrors > 0 ? 'warning' : 'normal'} />
+        <SummaryCard label={tr('Desteklenmeyen')} value={scanResult.unsupportedFiles + scanResult.unsafePaths} note={tr(`${scanResult.unsupportedFiles} dosya türü · ${scanResult.unsafePaths} güvensiz yol`)} tone={scanResult.unsupportedFiles + scanResult.unsafePaths > 0 ? 'muted' : 'normal'} />
       </div>
       {scanResult.emptyCategories.length > 0 && <div className="notice">
-        <strong>Bu arşivde bulunmuyor:</strong>{' '}
-        {scanResult.emptyCategories.map(category => categoryLabels[category]).join(', ')}.
-        Bir kategorinin bulunmaması, hesapta o etkinliğin hiç olmadığı anlamına gelmez.
+        <strong>{tr('Bu arşivde bulunmuyor:')}</strong>{' '}
+        {scanResult.emptyCategories.map(category => tr(categoryLabels[category])).join(', ')}.{' '}
+        {language === 'en'
+          ? 'A missing category does not mean that activity never occurred on the account.'
+          : 'Bir kategorinin bulunmaması, hesapta o etkinliğin hiç olmadığı anlamına gelmez.'}
       </div>}
       <section className="panel" aria-labelledby="categories-title">
-        <div className="panel-heading"><div><h2 id="categories-title">Kategori envanteri</h2><p>Bilinen ana klasörler ve bu arşivdeki JSON dosyaları</p></div></div>
+        <div className="panel-heading"><div><h2 id="categories-title">{tr('Kategori envanteri')}</h2><p>{tr('Bilinen ana klasörler ve bu arşivdeki JSON dosyaları')}</p></div></div>
         <div className="category-grid">{scanResult.categories.map(category => (
           <div className={`category-row${category.fileCount === 0 ? ' is-empty' : ''}`} key={category.key}>
             <span className="category-dot" aria-hidden="true" />
-            <span className="category-name">{category.label}</span>
-            <span className="category-count">{category.fileCount === 0 ? 'Bu arşivde bulunmuyor' : `${category.jsonCount} JSON · ${category.fileCount} dosya`}</span>
+            <span className="category-name">{tr(category.label)}</span>
+            <span className="category-count">{category.fileCount === 0 ? tr('Bu arşivde bulunmuyor') : tr(`${category.jsonCount} JSON · ${category.fileCount} dosya`)}</span>
           </div>
         ))}</div>
       </section>
       <section className="panel inventory-panel" aria-labelledby="inventory-title">
         <div className="panel-heading inventory-heading">
-          <div><h2 id="inventory-title">Dosya listesi</h2><p>{visibleCount.toLocaleString('tr-TR')} dosya gösteriliyor · JSON içeriği bu tabloda gösterilmez</p></div>
-          <label className="filter-label"><span className="visually-hidden">Envanter filtresi</span>
+          <div><h2 id="inventory-title">{tr('Dosya listesi')}</h2><p>{tr(`${visibleCount.toLocaleString(locale)} dosya gösteriliyor · JSON içeriği bu tabloda gösterilmez`)}</p></div>
+          <label className="filter-label"><span className="visually-hidden">{tr('Envanter filtresi')}</span>
             <select value={filter} onChange={event => onFilter(event.target.value as InventoryFilter)}>
-              <option value="all">Tüm dosyalar</option>
-              <option value="issues">Hatalar ve güvensiz yollar</option>
-              <option value="unsupported">Desteklenmeyen dosyalar</option>
+              <option value="all">{tr('Tüm dosyalar')}</option>
+              <option value="issues">{tr('Hatalar ve güvensiz yollar')}</option>
+              <option value="unsupported">{tr('Desteklenmeyen dosyalar')}</option>
             </select>
           </label>
         </div>
         {entries.length > 0 ? (
           <>
             <div className="table-scroll"><table>
-              <thead><tr><th scope="col">Kaynak dosya</th><th scope="col">Boyut</th><th scope="col">Durum</th></tr></thead>
+              <thead><tr><th scope="col">{tr('Kaynak dosya')}</th><th scope="col">{tr('Boyut')}</th><th scope="col">{tr('Durum')}</th></tr></thead>
               <tbody>{entries.map((entry, index) => (
                 <tr key={`${entry.path}-${page * pageSize + index}`} className={entry.status === 'parse-error' || entry.status === 'unsafe-path' ? 'row-error' : ''}>
                   <td className="path-cell" title={entry.path}>{entry.path}</td><td>{formatBytes(entry.sizeBytes)}</td>
-                  <td><span className={`status-tag status-${entry.status}`}>{getStatusLabel(entry)}</span></td>
+                  <td><span className={`status-tag status-${entry.status}`}>{tr(getStatusLabel(entry))}</span></td>
                 </tr>
               ))}</tbody>
             </table></div>
             {pageCount > 1 && <div className="pagination">
-              <span>Sayfa {page + 1} / {pageCount}</span>
+              <span>{tr(`Sayfa ${page + 1} / ${pageCount}`)}</span>
               <div>
-                <button className="button" type="button" disabled={page === 0} onClick={() => onPage(current => typeof current === 'number' ? current - 1 : 0)}>Önceki</button>
-                <button className="button" type="button" disabled={page >= pageCount - 1} onClick={() => onPage(current => typeof current === 'number' ? current + 1 : 1)}>Sonraki</button>
+                <button className="button" type="button" disabled={page === 0} onClick={() => onPage(current => typeof current === 'number' ? current - 1 : 0)}>{tr('Önceki')}</button>
+                <button className="button" type="button" disabled={page >= pageCount - 1} onClick={() => onPage(current => typeof current === 'number' ? current + 1 : 1)}>{tr('Sonraki')}</button>
               </div>
             </div>}
           </>
-        ) : <p className="empty-state">Bu filtreyle eşleşen dosya yok.</p>}
+        ) : <p className="empty-state">{tr('Bu filtreyle eşleşen dosya yok.')}</p>}
       </section>
     </>
   )
@@ -2667,10 +2770,12 @@ function SummaryCard({ label, value, note, tone = 'normal' }: {
   note: string
   tone?: 'normal' | 'warning' | 'muted'
 }) {
+  const language = useLanguage()
+  const locale = getLocale(language)
   return (
     <div className={`summary-card summary-${tone}`}>
       <span>{label}</span>
-      <strong>{value === null ? '—' : value.toLocaleString('tr-TR')}</strong>
+      <strong>{value === null ? '—' : value.toLocaleString(locale)}</strong>
       <small>{note}</small>
     </div>
   )

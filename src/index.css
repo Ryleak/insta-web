@@ -2,12 +2,19 @@
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   color: #20232b;
   background: #f7f7f9;
+  color-scheme: light;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-optical-sizing: auto;
   font-weight: 400;
+}
+
+:root[data-theme="dark"] {
+  color: #eceef5;
+  background: #11131a;
+  color-scheme: dark;
 }
 
 html { min-width: 320px; min-height: 100%; }
