@@ -1,16 +1,17 @@
 <div align="center">
-  <h1>Insta Web</h1>
-  <p><strong>Explore your Instagram archive effortlessly.</strong> · <strong>Instagram arşivinizi kolayca keşfedin.</strong></p>
+  <img src="public/logo.png" alt="Insta Web Logo" width="84" height="84" />
+  <h1>Insta Web — Follow Manager &amp; Archive</h1>
   <p>
-    <a href="https://ryleak.github.io/insta-web/"><strong>Live App / Canlı Uygulama ↗</strong></a>
+    <strong>Live Instagram follow scanner, safe delayed unfollower &amp; local archive explorer.</strong><br />
+    <strong>Canlı Instagram takip tarayıcı, güvenli gecikmeli takipten çıkarma &amp; yerel arşiv okuyucu.</strong>
+  </p>
+  <p>
+    <a href="https://ryleak.github.io/insta-web/"><strong>🚀 Live App / Canlı Uygulama ↗</strong></a> ·
+    <a href="https://ryleak.github.io/insta-web/insta-web-extension.zip"><strong>🧩 Download Extension (.zip) / Eklentiyi İndir ↓</strong></a>
   </p>
   <p>
     <a href="#english"><strong>English</strong></a> ·
-    <a href="#turkce"><strong>Türkçe</strong></a>
-  </p>
-  <p>
-    <a href="#quick-start">Quick start</a> ·
-    <a href="#hizli-baslangic">Hızlı başlangıç</a> ·
+    <a href="#turkce"><strong>Türkçe</strong></a> ·
     <a href="docs/USER_GUIDE.md">User guide / Kullanım kılavuzu</a> ·
     <a href="docs/PRIVACY.md">Privacy / Gizlilik</a>
   </p>
@@ -20,25 +21,42 @@
 
 <a id="english"></a>
 
-## What's in your archive?
+## What is Insta Web?
 
-An Instagram data export is a bundle of JSON files scattered across dozens of folders. **Insta Web** turns those files into clean, searchable screens right in your browser: search, filter, compare, and explore at your own pace — with built-in **English / Turkish** language switching and **Light / Dark** theme support.
+**Insta Web** is a 100% browser-based, privacy-first tool for managing your Instagram follow relationships and exploring your Instagram data export — with built-in **English / Turkish** switching and **Light / Dark** themes.
 
-| 👥 Follow relationships | 💬 Messages |
+- **No password required** — never asks for your Instagram credentials.
+- **No backend server** — everything runs locally in your browser; zero analytics or telemetry.
+- **Two ways to use it:**
+  1. **⚡ Live Scan (No ZIP needed)** via the companion Chrome/Edge extension (`Insta Web - Follow Manager`).
+  2. **📦 Full ZIP Archive Viewer** for messages, saved posts, likes, comments, stories, and more.
+
+<p align="center">
+  <img src="docs/assets/preview-en.jpg" alt="Insta Web Live Scan & Follow Manager (English)" width="820" />
+</p>
+
+### Key Features
+
+| ⚡ Live Instagram Scan (No ZIP) | 🧩 Chrome / Edge Extension |
 |:--|:--|
-| Followers, following, mutuals, pending requests, and accounts not following you back. | Inbox, message requests, broadcasts, scheduled notifications, and archive attachments. |
-| **♡ Saved posts** | **⌁ Interactions & more** |
-| Browse saved posts and export collections; create custom categories and export/import your settings. | Likes, comments, stories, searches, ads, media, Threads, personal/security records, and more. |
+| Fetch your live **following**, **followers**, **mutuals**, **not following you back**, and **followers you don't follow back** directly from your open Instagram session. | User-initiated delayed **unfollowing** and **pending follow request cancellation** using real UI clicks, randomized delays (*Safe / Balanced / Fast*), batch cooldowns, and automatic stop on rate limits (`429` / challenge). |
+| **⏳ Pending Follow Requests (JSON only)** | **📦 Full Instagram ZIP Archive** |
+| Upload only `pending_follow_requests.json` (no full ZIP needed) to list and withdraw old outgoing follow requests in one place. | Browse messages, saved posts & custom categories, likes, comments, stories, searches, ads, media, and file inventory inside a browser Web Worker. |
 
-> **Your archive, under your control.** Files are processed locally in your browser; there is no backend server, analytics, or telemetry. Sensitive personal and security categories are hidden by default.
+### Chrome / Edge Extension (`Insta Web - Follow Manager`)
 
-<a id="quick-start"></a>
+> **Direct download:** **[Download insta-web-extension.zip ↓](https://ryleak.github.io/insta-web/insta-web-extension.zip)** *(Chrome Web Store listing is currently under review — store link will be added once approved).*
 
-## Quick start
+**Quick 4-step install (Chrome / Edge / Brave / Opera / Android Mises & Lemur):**
 
-**Use directly in your browser (no installation required):** [https://ryleak.github.io/insta-web/](https://ryleak.github.io/insta-web/)
+1. Download **[insta-web-extension.zip](https://ryleak.github.io/insta-web/insta-web-extension.zip)** and extract it into a folder.
+2. Open `chrome://extensions` (or `edge://extensions`) and enable **Developer mode** in the top-right corner.
+3. Click **Load unpacked** and select the extracted folder.
+4. Sign in to `instagram.com` in a tab, then open **[Insta Web ↗](https://ryleak.github.io/insta-web/)** → click **⚡ Live scan**.
 
-Or run locally:
+The extension popup includes a built-in **TR / EN** switcher, live progress bar, countdown timer, and **Pause / Resume / Stop** controls.
+
+### Local Development
 
 ```powershell
 git clone https://github.com/Ryleak/insta-web.git
@@ -47,133 +65,76 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed in your terminal. If Windows PowerShell blocks `npm`, use `npm.cmd ci` and `npm.cmd run dev`.
-
-Then select your Instagram export in the app. **A ZIP file is the recommended import path.** Recognized records are organized automatically; unsupported or unreadable files remain visible in the file inventory.
-
-To prepare your Instagram export, see the [official Instagram help page](https://help.instagram.com/181231772500920). Accounts Center menu names may vary by app version. Choose **JSON** format and select the data groups you want to inspect.
-
-## Privacy at a glance
-
-- ZIP extraction and JSON parsing run locally inside a browser Web Worker.
-- Your Instagram archive is never uploaded to a server; this project has no archive backend, analytics, or telemetry.
-- The last opened ZIP may be stored in your browser's IndexedDB so it can reopen after a page refresh. **The stored ZIP is not encrypted.**
-- The **Delete saved ZIP** button removes both the stored ZIP and the open archive view. Clearing browser site data also removes it.
-- Sharing the app link does not share your archive. However, on shared devices, other users of the same browser profile could access a stored ZIP.
-
-> Your Instagram export may contain private messages, contacts, location, and security data. Never upload your archive to GitHub, public issues, or screenshots.
-
-Full details: [Privacy and data handling](docs/PRIVACY.md) *(TR)*.
-
-## Documentation
-
-| Document | Contents |
-|:--|:--|
-| [Installation guide](docs/INSTALLATION.md) | Requirements, local development, checks, and static hosting *(TR)* |
-| [User guide](docs/USER_GUIDE.md) | Opening archives, navigation, search, and ZIP management *(TR)* |
-| [Privacy and data handling](docs/PRIVACY.md) | Browser processing, IndexedDB storage, and user responsibility *(TR)* |
-| [Security](SECURITY.md) | Reporting security issues safely |
-| [Contributing](CONTRIBUTING.md) | Development workflow and contribution guidelines |
-
-## Development
+Build & lint:
 
 ```powershell
-npm ci
 npm run lint
 npm run build
 ```
 
-Production assets are emitted to `dist/`. Pushes to `main` automatically build and deploy `dist/` to **GitHub Pages** at [https://ryleak.github.io/insta-web/](https://ryleak.github.io/insta-web/), or you can host `dist/` on any static **HTTPS** provider.
+Pack a clean store-ready extension ZIP (`dist-extension/insta-web-extension-store.zip` + `public/insta-web-extension.zip`):
 
-## Good to know
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\pack-extension.ps1
+```
 
-- The ZIP scan flow is verified. Extracted folder selection depends on browser support; prefer ZIP when possible.
-- Desktop Chrome is the verified target browser. Other browsers and mobile layouts should be tested separately.
-- Instagram's export format can change over time. A missing file does not mean zero activity.
-- The app does not store or compare multiple historical archive versions.
-- Read-only viewer: the app never follows, unfollows, or modifies anything on your Instagram account.
+### Privacy & Disclaimer
 
-## Tech stack
-
-**React · TypeScript · Vite · Web Workers · fflate**
+- All archive parsing, live scanning, and follow actions run **locally in your browser**. Nothing is uploaded to any server.
+- Automated bulk actions may trigger Instagram rate limits; use small batches (20–50 accounts) with safe delays.
+- *Disclaimer: Insta Web is an independent open-source project and is not affiliated with, endorsed by, or connected to Meta Platforms, Inc. or Instagram.*
 
 ---
 
 <a id="turkce"></a>
 
-## Arşivinizde neler var?
+## Insta Web Nedir?
 
-Instagram veri dışa aktarımı JSON dosyalarıyla dolu, klasörler arasında dağılmış bir arşivdir. **Insta Web**, bu dosyaları tarayıcınızda anlamlı ekranlara dönüştürür: arayın, filtreleyin, karşılaştırın ve kendi hızınızda keşfedin — dahili **Türkçe / İngilizce** dil seçeneği ve **Açık / Koyu tema** desteğiyle.
+**Insta Web**, Instagram takip ilişkilerini canlı olarak yönetmeni ve Instagram veri arşivini (ZIP) tarayıcında güvenle incelemeni sağlayan **%100 yerel**, açık kaynaklı bir web uygulamasıdır — dahili **Türkçe / İngilizce** dil ve **Açık / Koyu** tema desteğiyle.
 
-| 👥 Takip ilişkileri | 💬 Mesajlar |
+- **Şifre istemez** — yalnızca kendi tarayıcındaki açık Instagram oturumunu kullanır.
+- **Sunucusuz ve gizli** — hiçbir veri dışarıya gönderilmez; analitik veya takip kodu yoktur.
+- **İki farklı kullanım:**
+  1. **⚡ Canlı Tarama (ZIP gerekmez):** Chrome/Edge eklentisi (`Insta Web - Follow Manager`) ile güncel listeleri anlık çek ve güvenle takipten çıkar.
+  2. **📦 Tam ZIP Arşiv Okuyucu:** Mesajlar, kaydedilenler, beğeniler, yorumlar, hikâyeler ve tüm arşiv kayıtlarını incele.
+
+<p align="center">
+  <img src="docs/assets/preview-tr.jpg" alt="Insta Web Canlı Tarama ve Takip Yöneticisi (Türkçe)" width="820" />
+</p>
+
+### Öne Çıkan Özellikler
+
+| ⚡ Canlı Instagram Taraması (ZIP Gerekmez) | 🧩 Chrome / Edge Eklentisi |
 |:--|:--|
-| Takipçiler, takip ettikleriniz, karşılıklı takip, istekler ve sizi takip etmeyenler. | Gelen kutusu, mesaj istekleri, yayınlar, zamanlanmış bildirimler ve arşivdeki ekler. |
-| **♡ Kaydedilenler** | **⌁ Etkileşimler ve daha fazlası** |
-| Gönderileri ve koleksiyonları inceleyin; kendi kategorilerinizi oluşturup düzenleyin. | Beğeniler, yorumlar, hikâyeler, aramalar, reklamlar, medya, Threads ve desteklenen diğer arşiv kayıtları. |
+| Güncel **takip ettiklerin**, **takipçilerin**, **karşılıklı takip**, **seni takip etmeyenler** ve **senin takip etmediklerin** listelerini ZIP indirmeden anlık olarak çek. | Seçtiğin hesapları **takipten çıkarma** ve **bekleyen takip isteklerini iptal etme**; *Güvenli / Dengeli / Hızlı* rastgele gecikmeler, mola sistemi, Duraklat/Durdur kontrolü ve hız sınırı/engel algılandığında otomatik durdurma. |
+| **⏳ Bekleyen Takip İstekleri (Tek JSON)** | **📦 Tam Instagram ZIP Arşivi** |
+| Tüm ZIP'i yüklemeden sadece `pending_follow_requests.json` dosyasını seçip bekleyen isteklerini listele ve tek tıkla geri çek. | Mesajlar, kaydedilen gönderiler & özel kategoriler, beğeniler, yorumlar, hikâyeler, aramalar, medya ve dosya envanterini Web Worker içinde hızla tara. |
 
-> **Sizin arşiviniz, sizin kontrolünüzde.** Dosyalar tarayıcınızda işlenir; uygulamanın arşiv yükleyen bir sunucusu veya analitik sistemi yoktur. Hassas bilgi kategorileri başlangıçta gizlidir.
+### Chrome / Edge Eklentisi Kurulumu (`Insta Web - Follow Manager`)
 
-<a id="hizli-baslangic"></a>
+> **Doğrudan indir:** **[insta-web-extension.zip indir ↓](https://ryleak.github.io/insta-web/insta-web-extension.zip)** *(Chrome Web Store incelemesi devam ediyor — onaylandığında mağaza linki de eklenecektir).*
 
-## Hızlı başlangıç
+**4 adımda hızlı kurulum (Chrome / Edge / Brave / Opera / Android Mises & Lemur):**
 
-**Kurulum yapmadan doğrudan tarayıcıda açın:** [https://ryleak.github.io/insta-web/](https://ryleak.github.io/insta-web/)
+1. **[insta-web-extension.zip](https://ryleak.github.io/insta-web/insta-web-extension.zip)** dosyasını indir ve bir klasöre çıkar.
+2. Tarayıcıda `chrome://extensions` (Edge için `edge://extensions`) adresini aç ve sağ üstten **Geliştirici modu (Developer mode)** anahtarını aç.
+3. **Paketsiz öğe yükle (Load unpacked)** butonuna basıp çıkardığın klasörü seç.
+4. Bir sekmede `instagram.com`'a giriş yap, ardından **[Insta Web ↗](https://ryleak.github.io/insta-web/)** sayfasını açıp **⚡ Canlı tarama** butonuna tıkla.
 
-Veya yerel olarak çalıştırın:
+Eklenti penceresinde dahili **TR / EN** dil seçici, canlı ilerleme çubuğu, geri sayım ve **Duraklat / Devam Et / Durdur** kontrolleri bulunur.
 
-```powershell
-git clone https://github.com/Ryleak/insta-web.git
-cd insta-web
-npm ci
-npm run dev
-```
-
-Terminalde görünen yerel adresi açın. Windows PowerShell, `npm` komutunu engellerse `npm.cmd ci` ve `npm.cmd run dev` kullanın.
-
-Ardından Instagram dışa aktarımınızı uygulamada seçin. **ZIP dosyası önerilen içe aktarma yoludur.** Uygulama tanıdığı kayıtları düzenler; anlamlandıramadığı dosyalar envanterde görünür.
-
-Instagram dışa aktarımınızı hazırlamak için [resmî yardım sayfasına](https://help.instagram.com/181231772500920) bakın. Hesaplar Merkezi menü adları uygulama sürümüne göre değişebilir. JSON biçiminde, ihtiyacınız olan veri gruplarını içeren bir dışa aktarım seçin.
-
-## Gizliliğin kısa özeti
-
-- ZIP açma ve JSON işleme tarayıcıda, Web Worker içinde gerçekleşir.
-- Instagram arşiviniz uygulama sunucusuna gönderilmez; bu projede arşiv işleyen bir backend, analitik veya telemetri yoktur.
-- Son açılan ZIP, yenileme sonrası tekrar açılabilmesi için bu tarayıcının IndexedDB alanında saklanabilir. **ZIP şifrelenmez.**
-- **Saklanan ZIP'i sil** kontrolü ZIP'i ve açık arşiv görünümünü kaldırır. Tarayıcı verileri de kaydı silebilir.
-- Uygulama bağlantısını paylaşmanız arşivinizi paylaşmaz. Ancak ortak cihazlarda tarayıcıdaki saklanan ZIP'e başkaları erişebilir.
-
-> Instagram dışa aktarımınız özel mesajlar, kişiler, konum ve güvenlik bilgileri içerebilir. Arşivinizi GitHub'a, herkese açık issue'lara veya ekran görüntülerine eklemeyin.
-
-Ayrıntılı açıklama: [Gizlilik ve veri işleme](docs/PRIVACY.md).
-
-## Belgeler
+### Belgeler
 
 | Belge | İçerik |
 |:--|:--|
-| [Kurulum rehberi](docs/INSTALLATION.md) | Gereksinimler, geliştirme, test ve statik dağıtım |
+| [Kurulum rehberi](docs/INSTALLATION.md) | Gereksinimler, yerel geliştirme ve statik yayınlama |
 | [Kullanım kılavuzu](docs/USER_GUIDE.md) | Arşiv açma, gezinme, arama ve ZIP yönetimi |
-| [Gizlilik ve veri işleme](docs/PRIVACY.md) | Tarayıcıda işleme, IndexedDB ve kullanıcı sorumluluğu |
-| [Güvenlik](SECURITY.md) | Güvenlik sorunlarını güvenli biçimde bildirme |
-| [Katkıda bulunma](CONTRIBUTING.md) | Geliştirme akışı ve katkı ilkeleri |
+| [Gizlilik](docs/PRIVACY.md) | Tarayıcı içi işleme, IndexedDB ve kullanıcı sorumluluğu |
+| [Mağaza yayın rehberi](extension/STORE_LISTING.md) | Chrome Web Store paketleme ve izin açıklamaları |
+| [Güvenlik](SECURITY.md) | Güvenlik açığı bildirimi |
 
-## Geliştirme
+### Teknoloji
 
-```powershell
-npm ci
-npm run lint
-npm run build
-```
+**React · TypeScript · Vite · Web Workers · fflate · Chrome Extension (Manifest V3)**
 
-Üretim dosyaları `dist/` klasörüne çıkar. `main` dalına yapılan gönderimler **GitHub Pages** üzerinden otomatik olarak [https://ryleak.github.io/insta-web/](https://ryleak.github.io/insta-web/) adresinde yayımlanır; isterseniz `dist/` içeriğini başka bir statik **HTTPS** sağlayıcısına da yükleyebilirsiniz.
-
-## Bilmenizde fayda var
-
-- ZIP tarama akışı doğrulanmıştır. Gerçek klasör seçimi tarayıcıya bağlıdır; mümkünse ZIP kullanın.
-- Masaüstü Chrome doğrulanan hedef tarayıcıdır. Diğer tarayıcı ve mobil davranışları ayrıca test edilmelidir.
-- Instagram'ın dışa aktarım yapısı değişebilir. Eksik dosya, ilgili etkinliğin hiç olmadığı anlamına gelmez.
-- Uygulama birden fazla arşiv sürümünü saklayıp karşılaştırmaz.
-- Uygulama yalnızca dışa aktarımı görüntüler; Instagram hesabınızda takip etme veya takipten çıkma işlemi yapmaz.
-
-## Teknoloji
-
-**React · TypeScript · Vite · Web Workers · fflate**
+> *Sorumluluk reddi: Insta Web bağımsız, açık kaynaklı bir araçtır; Meta Platforms, Inc. veya Instagram ile hiçbir bağlantısı yoktur.*
