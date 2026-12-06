@@ -22,8 +22,8 @@ foreach ($file in @('background.js', 'insta-web-bridge.js', 'popup.html', 'popup
 }
 Copy-Item (Join-Path $extDir 'icons\*.png') (Join-Path $stageDir 'icons')
 
-# Write store-clean manifest.json (without localhost/127.0.0.1)
-$manifest = Get-Content (Join-Path $extDir 'manifest.json') -Raw | ConvertFrom-Json
+# Write store-clean manifest.json (UTF-8 without BOM, without localhost/127.0.0.1)
+$manifest = Get-Content (Join-Path $extDir 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $manifest.host_permissions = @(
   'https://www.instagram.com/*',
   'https://ryleak.github.io/*'
@@ -31,7 +31,9 @@ $manifest.host_permissions = @(
 $manifest.content_scripts[0].matches = @(
   'https://ryleak.github.io/insta-web/*'
 )
-$manifest | ConvertTo-Json -Depth 10 | Set-Content -Path (Join-Path $stageDir 'manifest.json') -Encoding UTF8
+$jsonText = $manifest | ConvertTo-Json -Depth 10
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+[System.IO.File]::WriteAllText((Join-Path $stageDir 'manifest.json'), $jsonText, $utf8NoBom)
 
 [System.IO.Compression.ZipFile]::CreateFromDirectory($stageDir, $zipPath)
 Remove-Item -Recurse -Force $stageDir
