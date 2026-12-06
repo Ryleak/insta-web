@@ -55,13 +55,44 @@ export const DELAY_PRESETS: Record<DelayPresetKey, UnfollowSettings> = {
   fast: { minDelaySec: 3, maxDelaySec: 6, batchSize: 15, batchPauseSec: 60 },
 }
 
+export const CHROME_WEB_STORE_URL = ''
+
 const APP_SOURCE = 'insta-web-app'
 const EXT_SOURCE = 'insta-web-extension'
+
+export type SyncStatus = 'idle' | 'scanning' | 'completed' | 'stopped' | 'error'
+export type SyncMode = 'fast' | 'full'
+
+export interface LiveSyncUser {
+  username: string
+  fullName: string
+  isPrivate: boolean
+  isVerified: boolean
+  followsViewer?: boolean
+}
+
+export interface LiveSyncState {
+  status: SyncStatus
+  mode: SyncMode
+  phase: 'following' | 'followers' | null
+  loadedFollowing: number
+  loadedFollowers: number
+  totalExpected: number | null
+  following: LiveSyncUser[]
+  followers: LiveSyncUser[] | null
+  notFollowingBack: LiveSyncUser[]
+  notFollowedBack?: LiveSyncUser[] | null
+  mutual: LiveSyncUser[]
+  syncedAt: number | null
+  lastError: string | null
+  message: string | null
+}
 
 interface CommandResponse {
   ok: boolean
   error?: string | null
   state?: UnfollowJobState | null
+  syncState?: LiveSyncState | null
 }
 
 let reqSeq = 0
@@ -96,6 +127,7 @@ function sendExtensionCommand(type: string, payload?: unknown, timeoutMs = 4000)
         ok: Boolean(data.ok),
         error: typeof data.error === 'string' ? data.error : null,
         state: (data.state as UnfollowJobState | null | undefined) ?? null,
+        syncState: (data.syncState as LiveSyncState | null | undefined) ?? null,
       })
     }
 
@@ -115,6 +147,7 @@ function sendExtensionCommand(type: string, payload?: unknown, timeoutMs = 4000)
 export function subscribeExtensionEvents(handlers: {
   onReady: () => void
   onState: (state: UnfollowJobState) => void
+  onSyncState?: (syncState: LiveSyncState) => void
 }): () => void {
   if (typeof window === 'undefined') return () => {}
 
@@ -129,6 +162,10 @@ export function subscribeExtensionEvents(handlers: {
     }
     if (data.type === 'STATE' && data.state) {
       handlers.onState(data.state as UnfollowJobState)
+      return
+    }
+    if (data.type === 'SYNC_STATE' && data.syncState && handlers.onSyncState) {
+      handlers.onSyncState(data.syncState as LiveSyncState)
     }
   }
 
@@ -166,4 +203,12 @@ export function resetUnfollowJob(): Promise<CommandResponse> {
 
 export function openInstagramTab(): Promise<CommandResponse> {
   return sendExtensionCommand('OPEN_INSTAGRAM')
+}
+
+export function startLiveSync(mode: SyncMode = 'fast'): Promise<CommandResponse> {
+  return sendExtensionCommand('START_SYNC', { mode })
+}
+
+export function stopLiveSync(): Promise<CommandResponse> {
+  return sendExtensionCommand('STOP_SYNC')
 }

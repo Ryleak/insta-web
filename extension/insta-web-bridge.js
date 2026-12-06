@@ -3,7 +3,7 @@
 
 const APP_SOURCE = 'insta-web-app'
 const EXT_SOURCE = 'insta-web-extension'
-const EXT_VERSION = '1.0.0'
+const EXT_VERSION = '1.1.0'
 
 function postToPage(payload) {
   window.postMessage(
@@ -48,6 +48,7 @@ window.addEventListener('message', (event) => {
         requestId,
         ok: true,
         state: response?.state ?? null,
+        syncState: response?.syncState ?? null,
       })
     })
     return
@@ -69,6 +70,7 @@ window.addEventListener('message', (event) => {
       ok: Boolean(response?.ok),
       error: response?.error ?? null,
       state: response?.state ?? null,
+      syncState: response?.syncState ?? null,
     })
   })
 })
@@ -77,5 +79,7 @@ window.addEventListener('message', (event) => {
 chrome.runtime.onMessage.addListener((message) => {
   if (message?.type === 'UNFOLLOW_STATE') {
     postToPage({ type: 'STATE', state: message.state })
+  } else if (message?.type === 'SYNC_STATE') {
+    postToPage({ type: 'SYNC_STATE', syncState: message.syncState })
   }
 })

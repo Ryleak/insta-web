@@ -30,15 +30,22 @@ import type { Phase6Data, Phase6Record } from './lib/phase6'
 import { getLocale, setLanguage, t, useLanguage, type Language } from './i18n'
 import { toggleTheme, useTheme } from './theme'
 import { AutoUnfollowPanel } from './components/AutoUnfollowPanel'
-import { pingExtension, subscribeExtensionEvents, type UnfollowJobState } from './lib/unfollowExtension'
+import { LiveSyncBar } from './components/LiveSyncBar'
+import {
+  pingExtension,
+  subscribeExtensionEvents,
+  type LiveSyncState,
+  type LiveSyncUser,
+  type UnfollowJobState,
+} from './lib/unfollowExtension'
 import './App.css'
 
 const pageSize = 50
 
 type ScanStatus = 'idle' | 'scanning' | 'complete' | 'error' | 'cancelled'
 type InventoryFilter = 'all' | 'issues' | 'unsupported'
-type Page = 'overview' | 'follows' | 'activity' | 'interactions' | 'search' | 'inventory' | 'category' | 'saved' | 'messages' | 'phase5' | 'phase6'
-type FollowList = 'followers' | 'following' | 'mutual' | 'not-following-back' | 'pending' | 'recent' | 'unfollowed'
+type Page = 'overview' | 'follows' | 'live-follows' | 'activity' | 'interactions' | 'search' | 'inventory' | 'category' | 'saved' | 'messages' | 'phase5' | 'phase6'
+type FollowList = 'followers' | 'following' | 'mutual' | 'not-following-back' | 'not-followed-back' | 'pending' | 'recent' | 'unfollowed'
 type MessageCategoryFilter = 'all' | MessageCategory
 
 const interactionTypeLabels: Record<string, string> = {
@@ -59,6 +66,7 @@ const followLabels: Record<FollowList, string> = {
   following: 'Takip ettiklerin',
   mutual: 'Karşılıklı takip',
   'not-following-back': 'Seni takip etmeyenler',
+  'not-followed-back': 'Senin takip etmediklerin',
   pending: 'Bekleyen takip istekleri',
   recent: 'Son takip istekleri',
   unfollowed: 'Takibi bırakılanlar',
@@ -172,6 +180,8 @@ function App() {
   const [dateTo, setDateTo] = useState('')
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest')
   const [followSort, setFollowSort] = useState<'username-asc' | 'username-desc' | 'recent'>('username-asc')
+  const [liveSyncState, setLiveSyncState] = useState<LiveSyncState | null>(null)
+  const [followDataSource, setFollowDataSource] = useState<'archive' | 'live'>('archive')
   const [inventoryFilter, setInventoryFilter] = useState<InventoryFilter>('all')
   const [inventoryPage, setInventoryPage] = useState(0)
   const [resultPage, setResultPage] = useState(0)
@@ -255,6 +265,57 @@ function App() {
     const followers = phase1Data?.followers ?? null
     const following = phase1Data?.following ?? null
     const followerNames = new Set(followers?.map(person => normalizeForSearch(person.username)) ?? [])
+
+    const hasLive = liveSyncState?.status === 'completed'
+    if ((page === 'live-follows' || followDataSource === 'live') && hasLive && liveSyncState) {
+      const archiveTimestamps = new Map<string, number>()
+      for (const list of [following, followers]) {
+        if (!list) continue
+        for (const p of list) {
+          if (p.timestamp !== null) archiveTimestamps.set(normalizeForSearch(p.username), p.timestamp)
+        }
+      }
+      const toFollowPeople = (users: LiveSyncUser[]): FollowPerson[] =>
+        users.map(u => ({
+          username: u.username,
+          profileUrl: `https://www.instagram.com/${encodeURIComponent(u.username)}/`,
+          timestamp: archiveTimestamps.get(normalizeForSearch(u.username)) ?? null,
+        }))
+
+      const liveFollowers = liveSyncState.followers ? toFollowPeople(liveSyncState.followers) : (page === 'live-follows' ? null : followers)
+      const liveFollowing = toFollowPeople(liveSyncState.following)
+      const liveFollowingNames = new Set(liveFollowing.map(p => normalizeForSearch(p.username)))
+      const liveNotFollowedBack = liveSyncState.notFollowedBack
+        ? toFollowPeople(liveSyncState.notFollowedBack)
+        : (liveFollowers ? liveFollowers.filter(p => !liveFollowingNames.has(normalizeForSearch(p.username))) : null)
+
+      return {
+        followers: liveFollowers,
+        following: liveFollowing,
+        mutual: toFollowPeople(liveSyncState.mutual),
+        notFollowingBack: toFollowPeople(liveSyncState.notFollowingBack),
+        notFollowedBack: liveNotFollowedBack,
+        pending: phase1Data?.pendingRequests ?? null,
+        recent: phase1Data?.recentRequests ?? null,
+        unfollowed: phase1Data?.recentlyUnfollowed ?? null,
+      }
+    }
+
+    if (page === 'live-follows') {
+      return {
+        followers: null,
+        following: null,
+        mutual: null,
+        notFollowingBack: null,
+        notFollowedBack: null,
+        pending: null,
+        recent: null,
+        unfollowed: null,
+      }
+    }
+
+    const followingNames = new Set(following?.map(person => normalizeForSearch(person.username)) ?? [])
+
     return {
       followers,
       following,
@@ -264,11 +325,14 @@ function App() {
       notFollowingBack: followers && following
         ? following.filter(person => !followerNames.has(normalizeForSearch(person.username)))
         : null,
+      notFollowedBack: followers && following
+        ? followers.filter(person => !followingNames.has(normalizeForSearch(person.username)))
+        : null,
       pending: phase1Data?.pendingRequests ?? null,
       recent: phase1Data?.recentRequests ?? null,
       unfollowed: phase1Data?.recentlyUnfollowed ?? null,
     }
-  }, [phase1Data])
+  }, [followDataSource, liveSyncState, page, phase1Data])
 
   const allActivities = useMemo(() => [
     ...(phase1Data?.activities ?? []),
@@ -277,7 +341,9 @@ function App() {
 
   const currentFollowList: FollowPerson[] | null = followList === 'not-following-back'
     ? followLists.notFollowingBack
-    : followLists[followList]
+    : followList === 'not-followed-back'
+      ? followLists.notFollowedBack
+      : followLists[followList]
   const visiblePeople = useMemo(() => {
     if (!currentFollowList) return []
     const normalizedQuery = normalizeForSearch(query.trim())
@@ -938,6 +1004,8 @@ function App() {
     ? categoryLabels[selectedCategory] ?? 'Kategori'
     : page === 'overview'
       ? 'Genel bakış'
+      : page === 'live-follows'
+        ? 'Canlı Instagram taraması'
       : page === 'follows'
         ? 'Takip ilişkileri'
         : page === 'messages'
@@ -1057,10 +1125,8 @@ function App() {
           >☰</button>
         )}
         <a className="brand" href="./" aria-label={tr('Arşiv ana sayfa')} onClick={event => {
-          if (scanResult) {
-            event.preventDefault()
-            navigate('overview')
-          }
+          event.preventDefault()
+          navigate('overview')
         }}>
           <span className="brand-mark" aria-hidden="true">A</span>
           <span>
@@ -1068,6 +1134,30 @@ function App() {
             <span className="brand-sub">{tr('Instagram dışa aktarımı')}</span>
           </span>
         </a>
+        <div className="topbar-mode-nav" role="navigation" aria-label={tr('Hızlı geçiş')}>
+          <button
+            type="button"
+            className={`topbar-mode-btn${page === 'live-follows' ? ' active' : ''}`}
+            onClick={() => {
+              if (followList === 'pending' || followList === 'recent' || followList === 'unfollowed') {
+                setFollowList('not-following-back')
+              }
+              setFollowPage(0)
+              navigate('live-follows')
+            }}
+          >
+            <span aria-hidden="true">⚡</span> {tr('Canlı tarama')}
+          </button>
+          {!scanResult && page === 'live-follows' && (
+            <button
+              type="button"
+              className="topbar-mode-btn"
+              onClick={() => navigate('overview')}
+            >
+              <span aria-hidden="true">↥</span> {tr('ZIP arşivi')}
+            </button>
+          )}
+        </div>
         {scanResult && (
           <form className="global-search" role="search" onSubmit={runSearch}>
             <label className="visually-hidden" htmlFor="global-query">{tr('Tüm arşivde ara')}</label>
@@ -1113,6 +1203,13 @@ function App() {
               }}>×</button>
             </div>
             <nav className="drawer-nav" aria-label={tr('Ana sayfalar')}>
+              <NavButton active={page === 'live-follows'} onClick={() => {
+                if (followList === 'pending' || followList === 'recent' || followList === 'unfollowed') {
+                  setFollowList('not-following-back')
+                }
+                setFollowPage(0)
+                navigate('live-follows')
+              }} icon="⚡">{tr('Canlı Instagram taraması')}</NavButton>
               <NavButton active={page === 'overview'} onClick={() => navigate('overview')} icon="⌂">{tr('Genel bakış')}</NavButton>
               <NavButton active={page === 'follows'} onClick={() => navigate('follows')} icon="♧">{tr('Takip ilişkileri')}</NavButton>
               <NavButton active={page === 'activity'} onClick={() => navigate('activity')} icon="◷">{tr('Etkinlik akışı')}</NavButton>
@@ -1142,14 +1239,58 @@ function App() {
       )}
 
       <main className="content">
-        {!scanResult && archiveRestorePending && scanStatus !== 'scanning' && (
+        {!scanResult && page === 'live-follows' && (
+          <section className="workspace" aria-label={tr('Canlı Instagram taraması')}>
+            <FollowView
+              liveOnly
+              selected={followList === 'pending' || followList === 'recent' || followList === 'unfollowed' ? 'not-following-back' : followList}
+              people={pagePeople}
+              visiblePeople={visiblePeople}
+              sourcePeople={currentFollowList}
+              resultCount={visiblePeople.length}
+              page={followPage}
+              pageCount={followPageCount}
+              years={followYears}
+              months={followMonths}
+              year={followYear}
+              month={followMonth}
+              query={query}
+              sort={followSort}
+              syncState={liveSyncState}
+              dataSource="live"
+              onSelectSource={source => { setFollowDataSource(source); setFollowPage(0) }}
+              onSyncStateUpdate={next => {
+                setLiveSyncState(prev => {
+                  if (next.status === 'completed' && prev?.status !== 'completed') {
+                    setFollowDataSource('live')
+                    setFollowPage(0)
+                  }
+                  return next
+                })
+              }}
+              onSelect={list => {
+                setFollowList(list)
+                setFollowYear('all')
+                setFollowMonth('all')
+                setFollowPage(0)
+              }}
+              onQuery={value => { setQuery(value); setFollowPage(0) }}
+              onSort={value => { setFollowSort(value); setFollowPage(0) }}
+              onYear={value => { setFollowYear(value); setFollowMonth('all'); setFollowPage(0) }}
+              onMonth={value => { setFollowMonth(value); setFollowPage(0) }}
+              onPage={setFollowPage}
+            />
+          </section>
+        )}
+
+        {!scanResult && page !== 'live-follows' && archiveRestorePending && scanStatus !== 'scanning' && (
           <section className="status-card" role="status" aria-live="polite">
             <strong>{tr('Bu tarayıcıdaki arşiv kontrol ediliyor…')}</strong>
             <p>{tr('ZIP seçme ekranı, kayıtlı arşiv kontrol edildikten sonra açılır.')}</p>
           </section>
         )}
 
-        {!scanResult && !archiveRestorePending && scanStatus !== 'scanning' && (
+        {!scanResult && page !== 'live-follows' && !archiveRestorePending && scanStatus !== 'scanning' && (
           <>
             <div className="page-heading">
               <div>
@@ -1158,6 +1299,24 @@ function App() {
                 <p className="subtitle">{tr('Instagram ZIP dosyanı veya dışa aktarılmış klasörü seç. İçerik tarayıcıdan çıkmaz.')}</p>
               </div>
             </div>
+            <section className="live-entry-card" aria-labelledby="live-entry-title">
+              <div>
+                <span className="live-entry-badge">⚡ {tr('ZIP gerekmez')}</span>
+                <h2 id="live-entry-title">{tr('Canlı Instagram taraması ve otomatik çıkarma')}</h2>
+                <p>{tr('ZIP indirmeden Chrome eklentisiyle güncel takip etmeyenleri anında listele ve gecikmeli olarak takipten çıkar.')}</p>
+              </div>
+              <button
+                type="button"
+                className="button primary live-entry-cta"
+                onClick={() => {
+                  setFollowList('not-following-back')
+                  setFollowPage(0)
+                  navigate('live-follows')
+                }}
+              >
+                {tr('Canlı taramayı aç →')}
+              </button>
+            </section>
             <section className="import-card" aria-labelledby="import-title">
               <div className="import-icon" aria-hidden="true">↥</div>
               <h2 id="import-title">{tr('Instagram arşivini ekle')}</h2>
@@ -1362,9 +1521,10 @@ function App() {
                 onPage={setPhase6Page}
               />
             )}
-            {page === 'follows' && (
+            {(page === 'follows' || page === 'live-follows') && (
               <FollowView
-                selected={followList}
+                liveOnly={page === 'live-follows'}
+                selected={page === 'live-follows' && (followList === 'pending' || followList === 'recent' || followList === 'unfollowed') ? 'not-following-back' : followList}
                 people={pagePeople}
                 visiblePeople={visiblePeople}
                 sourcePeople={currentFollowList}
@@ -1377,6 +1537,18 @@ function App() {
                 month={followMonth}
                 query={query}
                 sort={followSort}
+                syncState={liveSyncState}
+                dataSource={followDataSource}
+                onSelectSource={source => { setFollowDataSource(source); setFollowPage(0) }}
+                onSyncStateUpdate={next => {
+                  setLiveSyncState(prev => {
+                    if (next.status === 'completed' && prev?.status !== 'completed') {
+                      setFollowDataSource('live')
+                      setFollowPage(0)
+                    }
+                    return next
+                  })
+                }}
                 onSelect={list => {
                   setFollowList(list)
                   setFollowYear('all')
@@ -1577,6 +1749,7 @@ function Overview({ scanResult, phase1Data, phase3Data, activities, followers, f
 }
 
 function FollowView({
+  liveOnly = false,
   selected,
   people,
   visiblePeople,
@@ -1590,6 +1763,10 @@ function FollowView({
   month,
   query,
   sort,
+  syncState,
+  dataSource,
+  onSelectSource,
+  onSyncStateUpdate,
   onSelect,
   onQuery,
   onSort,
@@ -1597,6 +1774,7 @@ function FollowView({
   onMonth,
   onPage,
 }: {
+  liveOnly?: boolean
   selected: FollowList
   people: FollowPerson[]
   visiblePeople: FollowPerson[]
@@ -1610,6 +1788,10 @@ function FollowView({
   month: string
   query: string
   sort: 'username-asc' | 'username-desc' | 'recent'
+  syncState: LiveSyncState | null
+  dataSource: 'archive' | 'live'
+  onSelectSource: (source: 'archive' | 'live') => void
+  onSyncStateUpdate: (next: LiveSyncState) => void
   onSelect: (list: FollowList) => void
   onQuery: (value: string) => void
   onSort: (value: 'username-asc' | 'username-desc' | 'recent') => void
@@ -1620,7 +1802,9 @@ function FollowView({
   const language = useLanguage()
   const locale = getLocale(language)
   const tr = (value: string) => t(value, language)
-  const options: FollowList[] = ['following', 'followers', 'mutual', 'not-following-back', 'pending', 'recent', 'unfollowed']
+  const options: FollowList[] = liveOnly
+    ? ['not-following-back', 'not-followed-back', 'following', 'followers', 'mutual']
+    : ['following', 'followers', 'mutual', 'not-following-back', 'not-followed-back', 'pending', 'recent', 'unfollowed']
   const canAutoUnfollow = selected === 'not-following-back' || selected === 'following' || selected === 'pending'
   const unfollowMode = selected === 'pending' ? 'cancel-request' : 'unfollow'
 
@@ -1628,6 +1812,11 @@ function FollowView({
   const [jobState, setJobState] = useState<UnfollowJobState | null>(null)
   const [selectedUsernames, setSelectedUsernames] = useState<Set<string>>(() => new Set())
   const [sessionUnfollowed, setSessionUnfollowed] = useState<Set<string>>(() => new Set())
+
+  const onSyncStateUpdateRef = useRef(onSyncStateUpdate)
+  useEffect(() => {
+    onSyncStateUpdateRef.current = onSyncStateUpdate
+  }, [onSyncStateUpdate])
 
   const mergeSucceeded = (state: UnfollowJobState | null) => {
     if (!state?.succeeded.length) return
@@ -1653,6 +1842,9 @@ function FollowView({
           setJobState(res.state)
           mergeSucceeded(res.state)
         }
+        if (res.syncState) {
+          onSyncStateUpdateRef.current(res.syncState)
+        }
       } else {
         setExtensionConnected(false)
       }
@@ -1660,18 +1852,39 @@ function FollowView({
   }
 
   useEffect(() => {
+    const syncNow = () => {
+      void pingExtension().then((res) => {
+        if (res.ok) {
+          setExtensionConnected(true)
+          if (res.state) {
+            setJobState(res.state)
+            mergeSucceeded(res.state)
+          }
+          if (res.syncState) {
+            onSyncStateUpdateRef.current(res.syncState)
+          }
+        } else {
+          setExtensionConnected(false)
+        }
+      })
+    }
+
     const unsubscribe = subscribeExtensionEvents({
       onReady: () => {
         setExtensionConnected(true)
-        checkExtension()
+        syncNow()
       },
       onState: (nextState) => {
         setExtensionConnected(true)
         setJobState(nextState)
         mergeSucceeded(nextState)
       },
+      onSyncState: (nextSync) => {
+        setExtensionConnected(true)
+        onSyncStateUpdateRef.current(nextSync)
+      },
     })
-    checkExtension()
+    syncNow()
     return unsubscribe
   }, [])
 
@@ -1693,9 +1906,17 @@ function FollowView({
     <>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">{tr('BAĞLANTILAR · DIŞA AKTARIM ANLIK GÖRÜNTÜSÜ')}</p>
-          <h1>{tr('Takip ilişkileri')}</h1>
-          <p className="subtitle">{tr('Karşılaştırma yalnızca dışa aktarımdaki takipçi ve takip edilen listeleri kullanır.')}</p>
+          <p className="eyebrow">
+            {liveOnly
+              ? tr('CANLI INSTAGRAM · ZIP GEREKMEZ')
+              : tr('BAĞLANTILAR · DIŞA AKTARIM ANLIK GÖRÜNTÜSÜ')}
+          </p>
+          <h1>{liveOnly ? tr('Canlı Instagram taraması') : tr('Takip ilişkileri')}</h1>
+          <p className="subtitle">
+            {liveOnly
+              ? tr('ZIP indirmeden Chrome eklentisiyle güncel takip ilişkilerini tara ve seçtiklerini güvenle takipten çıkar.')
+              : tr('Karşılaştırma yalnızca dışa aktarımdaki takipçi ve takip edilen listeleri kullanır.')}
+          </p>
         </div>
       </div>
       <div className="follow-tabs" aria-label={tr('Takip listesi')}>
@@ -1708,11 +1929,27 @@ function FollowView({
       <section className="follow-highlight">
         <div>
           <strong>{tr(followLabels[selected])}</strong>
-          <span>{sourcePeople ? tr(`${sourcePeople.length.toLocaleString(locale)} kayıt · anlık görüntü`) : tr('Gerekli dosya dışa aktarımda yok; sayı hesaplanamıyor.')}</span>
+          <span>
+            {sourcePeople
+              ? ((liveOnly || dataSource === 'live') && syncState?.status === 'completed' && selected !== 'pending' && selected !== 'recent' && selected !== 'unfollowed'
+                ? `${sourcePeople.length.toLocaleString(locale)} ${tr('kayıt · canlı Instagram taraması')}`
+                : tr(`${sourcePeople.length.toLocaleString(locale)} kayıt · anlık görüntü`))
+              : (liveOnly
+                ? tr('Henüz canlı tarama yapılmadı. Yukarıdan taramayı başlatabilirsin.')
+                : tr('Gerekli dosya dışa aktarımda yok; sayı hesaplanamıyor.'))}
+          </span>
         </div>
         <strong className="follow-number">{sourcePeople?.length.toLocaleString(locale) ?? '—'}</strong>
       </section>
-      {canAutoUnfollow && sourcePeople !== null && (
+      <LiveSyncBar
+        extensionConnected={extensionConnected}
+        syncState={syncState}
+        dataSource={liveOnly ? 'live' : dataSource}
+        hasLiveData={!liveOnly && syncState?.status === 'completed'}
+        onSelectSource={onSelectSource}
+        onSyncStateUpdate={onSyncStateUpdate}
+      />
+      {canAutoUnfollow && (liveOnly || sourcePeople !== null) && (
         <AutoUnfollowPanel
           mode={unfollowMode}
           visiblePeople={visiblePeople}
@@ -1759,7 +1996,13 @@ function FollowView({
           </div>
         </div>
         {sourcePeople === null ? (
-          <p className="empty-state">{tr('Bu listeyi oluşturmak için gereken veri dosyası dışa aktarımda yok. Bu, listede hiç kayıt olmadığı anlamına gelmez.')}</p>
+          <p className="empty-state">
+            {liveOnly
+              ? ((selected === 'followers' || selected === 'not-followed-back') && syncState?.status === 'completed'
+                ? tr('Takipçi listesi hızlı taramada çekilmedi. Yukarıdan "Tam tarama (takipçiler dahil)" butonuna basabilirsin.')
+                : tr('Henüz canlı tarama yapılmadı. Yukarıdan "Güncel takip etmeyenleri tara" butonuna basarak ZIP yüklemeden listeni çekebilirsin.'))
+              : tr('Bu listeyi oluşturmak için gereken veri dosyası dışa aktarımda yok. Bu, listede hiç kayıt olmadığı anlamına gelmez.')}
+          </p>
         ) : people.length === 0 ? (
           <p className="empty-state">{tr(resultCount === 0 && query ? 'Aramayla veya seçili filtrelerle eşleşen kullanıcı bulunamadı.' : resultCount === 0 ? 'Bu listede kayıt bulunmuyor.' : 'Bu sayfada gösterilecek kayıt yok.')}</p>
         ) : (

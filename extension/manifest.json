@@ -1,8 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "Insta Web — Auto Unfollow Bridge",
-  "version": "1.0.0",
-  "description": "Connects Insta Web to your active Instagram browser session for safe, delayed batch unfollowing.",
+  "name": "Insta Web — Follow Manager Bridge",
+  "version": "1.1.0",
+  "description": "Connects Insta Web to your active browser session for live follow checks and user-initiated delayed unfollowing.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "permissions": [
     "tabs",
     "scripting",
@@ -31,7 +36,12 @@
     }
   ],
   "action": {
-    "default_title": "Insta Web Unfollower",
-    "default_popup": "popup.html"
+    "default_title": "Insta Web Follow Bridge",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
   }
 }

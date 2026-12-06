@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { getLocale, t, useLanguage } from '../i18n'
 import type { FollowPerson } from '../lib/phase1'
 import {
+  CHROME_WEB_STORE_URL,
   DELAY_PRESETS,
   openInstagramTab,
   pauseUnfollowJob,
@@ -198,6 +199,16 @@ export function AutoUnfollowPanel({
             <span className="unfollow-dot" aria-hidden="true" />
             {extensionConnected ? tr('Eklenti bağlı') : tr('Eklenti algılanmadı')}
           </span>
+          {!extensionConnected && CHROME_WEB_STORE_URL && (
+            <a
+              className="button primary unfollow-start-btn"
+              href={CHROME_WEB_STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {tr('Chrome Web Store’dan yükle ↗')}
+            </a>
+          )}
           {!extensionConnected && (
             <button type="button" className="button" onClick={onRefreshConnection}>
               {tr('Tekrar kontrol et')}

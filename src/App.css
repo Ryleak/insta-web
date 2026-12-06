@@ -600,3 +600,30 @@ tbody tr:last-child td { border-bottom: 0; }
 @media (max-width: 720px) {
   .unfollow-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Live Instagram sync bar */
+.live-sync-panel { margin-bottom: 14px; }
+.live-sync-head { align-items: flex-start; gap: 12px; }
+.live-sync-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.live-sync-btn { margin-top: 0 !important; }
+.live-source-toggle { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-tint); }
+.live-source-toggle button { min-height: 30px; padding: 4px 11px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; }
+.live-source-toggle button.active { background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
+.live-sync-status { display: flex; align-items: center; gap: 8px; padding: 9px 17px; border-top: 1px solid var(--line-subtle); font-size: 11px; color: var(--ink-mid); }
+.live-sync-error { color: #d94141; font-weight: 600; }
+.live-spinner { width: 13px; height: 13px; border: 2px solid var(--accent-soft); border-top-color: var(--accent); border-radius: 50%; animation: live-spin .75s linear infinite; flex: 0 0 auto; }
+@keyframes live-spin { to { transform: rotate(360deg); } }
+.live-sync-note { margin: 0; padding: 9px 17px 12px; border-top: 1px solid var(--line-subtle); color: var(--muted); font-size: 10px; }
+
+/* Topbar live scan button & ZIP-free landing entry card */
+.topbar-mode-nav { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+.topbar-mode-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 33px; padding: 5px 11px; border: 1px solid var(--accent-chip-border); border-radius: 999px; background: var(--accent-chip-bg); color: var(--accent-ink); font-size: 11px; font-weight: 650; cursor: pointer; white-space: nowrap; transition: border-color .15s ease, background .15s ease, transform .15s ease; }
+.topbar-mode-btn:hover { border-color: var(--accent-border-strong); background: var(--accent-soft); transform: translateY(-1px); }
+.topbar-mode-btn.active { border-color: var(--accent); background: var(--accent); color: #fff; }
+
+.live-entry-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; max-width: 680px; margin: 0 auto 16px; padding: 18px 20px; border: 1px solid var(--accent-chip-border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-card); }
+.live-entry-card > div { flex: 1 1 320px; min-width: 0; }
+.live-entry-badge { display: inline-flex; align-items: center; gap: 5px; margin-bottom: 6px; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 10px; font-weight: 700; }
+.live-entry-card h2 { margin: 0 0 4px; font-size: 15px; }
+.live-entry-card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.live-entry-cta { margin-top: 0 !important; flex: 0 0 auto; }
