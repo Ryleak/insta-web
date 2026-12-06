@@ -1,0 +1,19 @@
+{
+  "name": "Arşiv — Instagram dışa aktarımı",
+  "short_name": "Arşiv",
+  "description": "Instagram dışa aktarımını yerel olarak incele.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f7f9",
+  "theme_color": "#6b5ce7",
+  "icons": [
+    {
+      "src": "./archive.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
