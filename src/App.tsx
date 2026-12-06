@@ -29,6 +29,8 @@ import { getPhase6Category } from './lib/phase6'
 import type { Phase6Data, Phase6Record } from './lib/phase6'
 import { getLocale, setLanguage, t, useLanguage, type Language } from './i18n'
 import { toggleTheme, useTheme } from './theme'
+import { AutoUnfollowPanel } from './components/AutoUnfollowPanel'
+import { pingExtension, subscribeExtensionEvents, type UnfollowJobState } from './lib/unfollowExtension'
 import './App.css'
 
 const pageSize = 50
@@ -1364,6 +1366,7 @@ function App() {
               <FollowView
                 selected={followList}
                 people={pagePeople}
+                visiblePeople={visiblePeople}
                 sourcePeople={currentFollowList}
                 resultCount={visiblePeople.length}
                 page={followPage}
@@ -1576,6 +1579,7 @@ function Overview({ scanResult, phase1Data, phase3Data, activities, followers, f
 function FollowView({
   selected,
   people,
+  visiblePeople,
   sourcePeople,
   resultCount,
   page,
@@ -1595,6 +1599,7 @@ function FollowView({
 }: {
   selected: FollowList
   people: FollowPerson[]
+  visiblePeople: FollowPerson[]
   sourcePeople: FollowPerson[] | null
   resultCount: number
   page: number
@@ -1616,6 +1621,73 @@ function FollowView({
   const locale = getLocale(language)
   const tr = (value: string) => t(value, language)
   const options: FollowList[] = ['following', 'followers', 'mutual', 'not-following-back', 'pending', 'recent', 'unfollowed']
+  const canAutoUnfollow = selected === 'not-following-back' || selected === 'following' || selected === 'pending'
+  const unfollowMode = selected === 'pending' ? 'cancel-request' : 'unfollow'
+
+  const [extensionConnected, setExtensionConnected] = useState(false)
+  const [jobState, setJobState] = useState<UnfollowJobState | null>(null)
+  const [selectedUsernames, setSelectedUsernames] = useState<Set<string>>(() => new Set())
+  const [sessionUnfollowed, setSessionUnfollowed] = useState<Set<string>>(() => new Set())
+
+  const mergeSucceeded = (state: UnfollowJobState | null) => {
+    if (!state?.succeeded.length) return
+    setSessionUnfollowed((prev) => {
+      let changed = false
+      const next = new Set(prev)
+      for (const username of state.succeeded) {
+        const key = username.toLowerCase()
+        if (!next.has(key)) {
+          next.add(key)
+          changed = true
+        }
+      }
+      return changed ? next : prev
+    })
+  }
+
+  const checkExtension = () => {
+    void pingExtension().then((res) => {
+      if (res.ok) {
+        setExtensionConnected(true)
+        if (res.state) {
+          setJobState(res.state)
+          mergeSucceeded(res.state)
+        }
+      } else {
+        setExtensionConnected(false)
+      }
+    })
+  }
+
+  useEffect(() => {
+    const unsubscribe = subscribeExtensionEvents({
+      onReady: () => {
+        setExtensionConnected(true)
+        checkExtension()
+      },
+      onState: (nextState) => {
+        setExtensionConnected(true)
+        setJobState(nextState)
+        mergeSucceeded(nextState)
+      },
+    })
+    checkExtension()
+    return unsubscribe
+  }, [])
+
+  const isJobActive = jobState?.status === 'running'
+    || jobState?.status === 'cooling_down'
+    || jobState?.status === 'paused'
+
+  const toggleSelectPerson = (username: string) => {
+    if (isJobActive) return
+    setSelectedUsernames((prev) => {
+      const next = new Set(prev)
+      if (next.has(username)) next.delete(username)
+      else next.add(username)
+      return next
+    })
+  }
 
   return (
     <>
@@ -1628,7 +1700,7 @@ function FollowView({
       </div>
       <div className="follow-tabs" aria-label={tr('Takip listesi')}>
         {options.map(option => (
-          <button type="button" key={option} className={selected === option ? 'selected' : ''} aria-pressed={selected === option} onClick={() => onSelect(option)}>
+          <button type="button" key={option} className={selected === option ? 'selected' : ''} aria-pressed={selected === option} onClick={() => { setSelectedUsernames(new Set()); onSelect(option) }}>
             {tr(followLabels[option])}
           </button>
         ))}
@@ -1640,6 +1712,23 @@ function FollowView({
         </div>
         <strong className="follow-number">{sourcePeople?.length.toLocaleString(locale) ?? '—'}</strong>
       </section>
+      {canAutoUnfollow && sourcePeople !== null && (
+        <AutoUnfollowPanel
+          mode={unfollowMode}
+          visiblePeople={visiblePeople}
+          pagePeople={people}
+          selectedUsernames={selectedUsernames}
+          unfollowedSet={sessionUnfollowed}
+          extensionConnected={extensionConnected}
+          jobState={jobState}
+          onSelectUsernames={setSelectedUsernames}
+          onRefreshConnection={checkExtension}
+          onStateUpdate={(nextState) => {
+            setJobState(nextState)
+            mergeSucceeded(nextState)
+          }}
+        />
+      )}
       <section className="panel" aria-labelledby="follow-list-title">
         <div className="panel-heading follow-toolbar">
           <div><h2 id="follow-list-title">{tr(followLabels[selected])}</h2><p>{tr('Arama, tarih filtreleri ve sıralama yalnızca bu oturumda uygulanır.')}</p></div>
@@ -1675,7 +1764,18 @@ function FollowView({
           <p className="empty-state">{tr(resultCount === 0 && query ? 'Aramayla veya seçili filtrelerle eşleşen kullanıcı bulunamadı.' : resultCount === 0 ? 'Bu listede kayıt bulunmuyor.' : 'Bu sayfada gösterilecek kayıt yok.')}</p>
         ) : (
           <div className="people-list">
-            {people.map(person => <PersonRow key={person.username} person={person} />)}
+            {people.map(person => (
+              <PersonRow
+                key={person.username}
+                person={person}
+                selectable={canAutoUnfollow}
+                checked={selectedUsernames.has(person.username)}
+                unfollowed={sessionUnfollowed.has(person.username.toLowerCase())}
+                doneLabel={unfollowMode === 'cancel-request' ? 'İptal edildi ✓' : 'Çıkarıldı ✓'}
+                disabled={isJobActive}
+                onToggle={() => toggleSelectPerson(person.username)}
+              />
+            ))}
           </div>
         )}
         {sourcePeople !== null && resultCount > 0 && (
@@ -1688,21 +1788,54 @@ function FollowView({
             </div>
           </nav>
         )}
-        <p className="snapshot-note">{tr("Takipten çıkarma işlemi yapılmaz. Profili Instagram'da açıp işlemi kendin gerçekleştirebilirsin.")}</p>
+        <p className="snapshot-note">
+          {canAutoUnfollow
+            ? tr('Otomatik çıkarma yalnızca Chrome eklentisi yüklüyse ve açık Instagram oturumun varsa çalışır.')
+            : tr("Takipten çıkarma işlemi yapılmaz. Profili Instagram'da açıp işlemi kendin gerçekleştirebilirsin.")}
+        </p>
       </section>
     </>
   )
 }
 
-function PersonRow({ person }: { person: FollowPerson }) {
+function PersonRow({
+  person,
+  selectable = false,
+  checked = false,
+  unfollowed = false,
+  doneLabel = 'Çıkarıldı ✓',
+  disabled = false,
+  onToggle,
+}: {
+  person: FollowPerson
+  selectable?: boolean
+  checked?: boolean
+  unfollowed?: boolean
+  doneLabel?: string
+  disabled?: boolean
+  onToggle?: () => void
+}) {
   const language = useLanguage()
   const locale = getLocale(language)
   const tr = (value: string) => t(value, language)
   return (
-    <div className="person-row">
+    <div className={`person-row${unfollowed ? ' person-row-unfollowed' : ''}`}>
+      {selectable && (
+        <input
+          type="checkbox"
+          className="person-checkbox"
+          checked={checked && !unfollowed}
+          disabled={disabled || unfollowed}
+          aria-label={`@${person.username}`}
+          onChange={onToggle}
+        />
+      )}
       <span className="person-avatar" aria-hidden="true">{person.username.slice(0, 1).toLocaleUpperCase(locale)}</span>
       <div className="person-copy">
-        <strong>{person.username}</strong>
+        <strong>
+          {person.username}
+          {unfollowed && <span className="person-done-badge">{tr(doneLabel)}</span>}
+        </strong>
         <small>{person.timestamp === null ? tr('Tarih yok') : formatDate(person.timestamp, language)}</small>
       </div>
       <a className="profile-link" href={person.profileUrl} target="_blank" rel="noopener noreferrer">{tr('Instagram’da profili aç ↗')}</a>

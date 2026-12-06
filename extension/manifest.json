@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Insta Web — Auto Unfollow Bridge",
+  "version": "1.0.0",
+  "description": "Connects Insta Web to your active Instagram browser session for safe, delayed batch unfollowing.",
+  "permissions": [
+    "tabs",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.instagram.com/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*",
+    "https://ryleak.github.io/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost/*",
+        "http://127.0.0.1/*",
+        "https://ryleak.github.io/insta-web/*"
+      ],
+      "js": [
+        "insta-web-bridge.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_title": "Insta Web Unfollower",
+    "default_popup": "popup.html"
+  }
+}
