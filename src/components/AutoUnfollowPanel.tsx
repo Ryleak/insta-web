@@ -152,6 +152,7 @@ export function AutoUnfollowPanel({
   async function handleReset() {
     setBusy(true)
     setActionError(null)
+    onSelectUsernames(new Set())
     const res = await resetUnfollowJob()
     setBusy(false)
     if (res.state) onStateUpdate(res.state)

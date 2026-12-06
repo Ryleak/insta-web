@@ -1869,32 +1869,38 @@ function FollowView({
       ...state.succeeded,
       ...state.skipped.map((item) => item.username),
     ]
-    if (!doneNames.length) return
-    const doneLower = new Set(doneNames.map((u) => u.toLowerCase()))
+    const failedNames = state.failed.map((item) => item.username)
 
-    setSessionUnfollowed((prev) => {
-      let changed = false
-      const next = new Set(prev)
-      for (const key of doneLower) {
-        if (!next.has(key)) {
-          next.add(key)
-          changed = true
+    if (doneNames.length > 0) {
+      const doneLower = new Set(doneNames.map((u) => u.toLowerCase()))
+      setSessionUnfollowed((prev) => {
+        let changed = false
+        const next = new Set(prev)
+        for (const key of doneLower) {
+          if (!next.has(key)) {
+            next.add(key)
+            changed = true
+          }
         }
-      }
-      return changed ? next : prev
-    })
+        return changed ? next : prev
+      })
+    }
 
-    setSelectedUsernames((prev) => {
-      let changed = false
-      const next = new Set(prev)
-      for (const username of prev) {
-        if (doneLower.has(username.toLowerCase())) {
-          next.delete(username)
-          changed = true
+    const toUnselect = [...doneNames, ...failedNames]
+    if (toUnselect.length > 0) {
+      const clearLower = new Set(toUnselect.map((u) => u.toLowerCase()))
+      setSelectedUsernames((prev) => {
+        let changed = false
+        const next = new Set(prev)
+        for (const username of prev) {
+          if (clearLower.has(username.toLowerCase())) {
+            next.delete(username)
+            changed = true
+          }
         }
-      }
-      return changed ? next : prev
-    })
+        return changed ? next : prev
+      })
+    }
   }
 
   const checkExtension = () => {
