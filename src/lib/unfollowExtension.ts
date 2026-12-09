@@ -55,7 +55,7 @@ export const DELAY_PRESETS: Record<DelayPresetKey, UnfollowSettings> = {
   fast: { minDelaySec: 3, maxDelaySec: 6, batchSize: 15, batchPauseSec: 60 },
 }
 
-export const CHROME_WEB_STORE_URL = ''
+export const CHROME_WEB_STORE_URL = 'https://chromewebstore.google.com/detail/insta-web-follow-manager/panpfkdoempckpegdfpdcgbglkgopkah'
 
 const APP_SOURCE = 'insta-web-app'
 const EXT_SOURCE = 'insta-web-extension'

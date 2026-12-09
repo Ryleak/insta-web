@@ -7,7 +7,7 @@
   </p>
   <p>
     <a href="https://ryleak.github.io/insta-web/"><img src="https://img.shields.io/badge/Live_App_%2F_Canl%C4%B1_Uygulama-6758e5?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Live App / Canlı Uygulama" height="32" /></a>
-    <a href="https://ryleak.github.io/insta-web/insta-web-extension.zip"><img src="https://img.shields.io/badge/Download_Extension_(.zip)_%2F_Eklentiyi_%C4%B0ndir-1f8a52?style=for-the-badge&logo=googledrive&logoColor=white" alt="Download Extension (.zip) / Eklentiyi İndir" height="32" /></a>
+    <a href="https://chromewebstore.google.com/detail/insta-web-follow-manager/panpfkdoempckpegdfpdcgbglkgopkah"><img src="https://img.shields.io/badge/Chrome_Web_Store_%2F_Eklentiyi_Y%C3%BCkle-1f8a52?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Chrome Web Store" height="32" /></a>
   </p>
   <p>
     <a href="#english"><img src="https://img.shields.io/badge/English-3b3854?style=for-the-badge" alt="English" height="24" /></a>
@@ -45,14 +45,21 @@
 
 ### Chrome / Edge Extension (`Insta Web - Follow Manager`)
 
-> **Direct download:** **[Download insta-web-extension.zip ↓](https://ryleak.github.io/insta-web/insta-web-extension.zip)** *(Chrome Web Store listing is currently under review — store link will be added once approved).*
+> **Install from the store:** **[Insta Web - Follow Manager on Chrome Web Store ↗](https://chromewebstore.google.com/detail/insta-web-follow-manager/panpfkdoempckpegdfpdcgbglkgopkah)** — one click, automatic updates.
 
-**Quick 4-step install (Chrome / Edge / Brave / Opera / Android Mises & Lemur):**
+**Install (Chrome / Edge / Brave / Opera):**
+
+1. Open the **[Chrome Web Store page](https://chromewebstore.google.com/detail/insta-web-follow-manager/panpfkdoempckpegdfpdcgbglkgopkah)** and click **Add to Chrome**.
+2. Sign in to `instagram.com` in a tab, then open **[Insta Web ↗](https://ryleak.github.io/insta-web/)** → click **⚡ Live scan**.
+
+<details>
+<summary>Manual install from ZIP (alternative)</summary>
 
 1. Download **[insta-web-extension.zip](https://ryleak.github.io/insta-web/insta-web-extension.zip)** and extract it into a folder.
-2. Open `chrome://extensions` (or `edge://extensions`) and enable **Developer mode** in the top-right corner.
+2. Open `chrome://extensions` (or `edge://extensions`) and enable **Developer mode**.
 3. Click **Load unpacked** and select the extracted folder.
-4. Sign in to `instagram.com` in a tab, then open **[Insta Web ↗](https://ryleak.github.io/insta-web/)** → click **⚡ Live scan**.
+
+</details>
 
 The extension popup includes a built-in **TR / EN** switcher, live progress bar, countdown timer, and **Pause / Resume / Stop** controls.
 
@@ -112,14 +119,21 @@ powershell -ExecutionPolicy Bypass -File scripts\pack-extension.ps1
 
 ### Chrome / Edge Eklentisi Kurulumu (`Insta Web - Follow Manager`)
 
-> **Doğrudan indir:** **[insta-web-extension.zip indir ↓](https://ryleak.github.io/insta-web/insta-web-extension.zip)** *(Chrome Web Store incelemesi devam ediyor — onaylandığında mağaza linki de eklenecektir).*
+> **Mağazadan kur:** **[Insta Web - Follow Manager — Chrome Web Store ↗](https://chromewebstore.google.com/detail/insta-web-follow-manager/panpfkdoempckpegdfpdcgbglkgopkah)** — tek tık, otomatik güncelleme.
 
-**4 adımda hızlı kurulum (Chrome / Edge / Brave / Opera / Android Mises & Lemur):**
+**Kurulum (Chrome / Edge / Brave / Opera):**
+
+1. **[Chrome Web Store sayfasını](https://chromewebstore.google.com/detail/insta-web-follow-manager/panpfkdoempckpegdfpdcgbglkgopkah)** aç ve **Chrome'a ekle**'ye bas.
+2. Bir sekmede `instagram.com`'a giriş yap, ardından **[Insta Web ↗](https://ryleak.github.io/insta-web/)** sayfasını açıp **⚡ Canlı tarama** butonuna tıkla.
+
+<details>
+<summary>ZIP ile elle kurulum (alternatif)</summary>
 
 1. **[insta-web-extension.zip](https://ryleak.github.io/insta-web/insta-web-extension.zip)** dosyasını indir ve bir klasöre çıkar.
-2. Tarayıcıda `chrome://extensions` (Edge için `edge://extensions`) adresini aç ve sağ üstten **Geliştirici modu (Developer mode)** anahtarını aç.
-3. **Paketsiz öğe yükle (Load unpacked)** butonuna basıp çıkardığın klasörü seç.
-4. Bir sekmede `instagram.com`'a giriş yap, ardından **[Insta Web ↗](https://ryleak.github.io/insta-web/)** sayfasını açıp **⚡ Canlı tarama** butonuna tıkla.
+2. `chrome://extensions` (Edge için `edge://extensions`) adresini aç ve **Geliştirici modu**'nu aç.
+3. **Paketsiz öğe yükle** ile çıkardığın klasörü seç.
+
+</details>
 
 Eklenti penceresinde dahili **TR / EN** dil seçici, canlı ilerleme çubuğu, geri sayım ve **Duraklat / Devam Et / Durdur** kontrolleri bulunur.
 

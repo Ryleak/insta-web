@@ -59,6 +59,6 @@ Ardından [Chrome Web Store Developer Console](https://chrome.google.com/webstor
 
 ---
 
-## 3. Onaylandıktan Sonra Siteye Link Ekleme
+## 3. Yayın Durumu
 
-Google onaylayınca sana verdiği mağaza linkini (`https://chromewebstore.google.com/detail/...`) `src/lib/unfollowExtension.ts` içindeki `CHROME_WEB_STORE_URL` sabitine yapıştırman yeterli — sitede **"Chrome Web Store'dan yükle ↗"** butonu otomatik aktif olur!
+Eklenti Chrome Web Store'da yayında: `https://chromewebstore.google.com/detail/insta-web-follow-manager/panpfkdoempckpegdfpdcgbglkgopkah`. Bağlantı `src/lib/unfollowExtension.ts` içindeki `CHROME_WEB_STORE_URL` sabitinde tutulur; sitede **"Chrome Web Store'dan yükle ↗"** butonu bu sabitle etkindir. ZIP indirme, elle kurulum için alternatif olarak kalır.
