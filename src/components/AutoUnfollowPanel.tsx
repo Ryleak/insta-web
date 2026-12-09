@@ -229,7 +229,18 @@ export function AutoUnfollowPanel({
 
       {!extensionConnected && (
         <details className="unfollow-guide">
-          <summary>{tr('Chrome eklentisi nasıl kurulur? (4 adım)')}</summary>
+          <summary>
+            {CHROME_WEB_STORE_URL
+              ? tr('Chrome eklentisi nasıl kurulur?')
+              : tr('Chrome eklentisi nasıl kurulur? (4 adım)')}
+          </summary>
+          {CHROME_WEB_STORE_URL && (
+            <ol>
+              <li>{tr('Yukarıdaki "Chrome Web Store’dan yükle" butonuna bas ve mağaza sayfasında "Chrome’a ekle" de.')}</li>
+              <li>{tr('Bir sekmede instagram.com’a giriş yap, ardından bu sayfayı yenile.')}</li>
+            </ol>
+          )}
+          {CHROME_WEB_STORE_URL && <p>{tr('Alternatif: ZIP ile elle kurulum')}</p>}
           <ol>
             <li>{tr('Yukarıdaki "Eklentiyi indir (.zip)" butonuna bas ve indirilen ZIP dosyasını bir klasöre çıkar.')}</li>
             <li>{tr('Tarayıcıda chrome://extensions (Edge için edge://extensions) sayfasını aç ve sağ üstten Geliştirici modu’nu (Developer mode) aktif et.')}</li>
